@@ -30,7 +30,31 @@ a{color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .app{max-width:560px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bone)}
 /* 태블릿·PC: 폰용 화면을 폭에 맞춰 통째로 키운다(--fit은 아래 스크립트가 계산) */
-@media (min-width:640px){.app,.deny{zoom:var(--fit,1)}.app{min-height:calc(100dvh / var(--fit,1))}.deny{max-width:560px;margin:0 auto;min-height:calc(100dvh / var(--fit,1))}body.gate{background:var(--blue)}}
+/* 화면 크기에 맞춤 — 전체를 --fit 배율로 키우고(아래 스크립트가 계산), 화면 색은 끝까지 채운다.
+   세로로 긴 화면: 한 단을 화면 폭에 맞춤 · 가로로 넓은 화면(body.wide): 왼쪽 현황, 오른쪽 목록의 두 단 */
+.app,.deny{zoom:var(--fit,1)}
+.app{max-width:none;min-height:calc(100dvh / var(--fit,1))}
+.deny{max-width:560px;margin:0 auto;min-height:calc(100dvh / var(--fit,1))}
+body.gate{background:var(--blue)}
+body.wide{background:linear-gradient(90deg,var(--blue) 50%,var(--bone) 50%)}
+body.wide.gate{background:var(--blue)}
+body.wide.sms{background:var(--bone)}
+body.wide .app{max-width:1120px;margin:0 auto}
+body.wide #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;background:none}
+body.wide #app .hero{position:sticky;top:0;height:calc(100dvh / var(--fit,1));padding:22px 48px 22px;display:flex;flex-direction:column;overflow-y:auto}
+body.wide #app .hero .brand{margin-top:34px}
+body.wide #app .hero .lock{--lw:200px}
+body.wide #app .hero .stk{font-size:19px}
+body.wide #app .hero .sub{margin-top:26px}
+body.wide #app .hero .stat{margin-top:30px}
+body.wide #app .hero .acts{margin-top:28px}
+body.wide #app .hero .updrow{margin-top:auto}
+body.wide #app .list{min-height:calc(100dvh / var(--fit,1));padding:36px 48px 60px;background:var(--bone)}
+body.wide .msg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 96px;align-items:start;padding:22px 48px 40px}
+body.wide .msg .mcol+.mcol .bar:first-child{margin-top:58px}
+body.wide .mfoot{display:flex;flex-direction:column;align-items:flex-end;padding:26px 48px 24px;background:none;pointer-events:none}
+body.wide .mfoot>*{width:calc(50% - 48px);pointer-events:auto}
+body.wide .mfoot .mnote{background:var(--bone)}
 .mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;line-height:1;white-space:nowrap}
 .kr{font-family:'Noto Sans KR',sans-serif}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -214,6 +238,7 @@ a{color:inherit}
 <!-- ───────── 전체 문자 보내기 ───────── -->
 <main class="app" id="sms" hidden>
   <section class="list msg" aria-labelledby="m-title">
+    <div class="mcol">
     <div class="mhead">
       <button class="mback" id="m-back" type="button" aria-label="신청 현황으로 돌아가기"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="mono">Message</span>
@@ -230,9 +255,12 @@ a{color:inherit}
     </div>
     <div class="bar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
     <p class="bubble" id="m-preview"></p>
+    </div>
+    <div class="mcol">
     <div class="bar"><h2 class="mono">Recipients</h2><span class="mono" id="m-count"></span></div>
     <ol class="rows" id="m-rows"></ol>
     <button class="mreset" id="m-reset" type="button" hidden>보냄 표시 모두 지우기</button>
+    </div>
   </section>
   <div class="mfoot"><a class="mcta" id="m-next" role="button" aria-disabled="true"><span></span></a><p class="mnote" id="m-note"></p></div>
 </main>
@@ -262,13 +290,18 @@ const CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
 const fmtNo = n => 'BR-' + String(n || 0).padStart(4, '0');
 const KST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function fmtAt(ms) { const p = {}; KST.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
-function fit() { document.documentElement.style.setProperty('--fit', Math.min(1.35, Math.max(1, innerWidth / 620)).toFixed(3)); }
+function fit() {                                              // 화면 크기에 맞는 배율과 단 수(한 단·두 단)
+  const W = innerWidth, H = innerHeight, wide = W >= 900 && W / H > 1.15;
+  const f = wide ? Math.min(W / 1000, H / 640, 2.2) : Math.min(W / 560, 1.6);
+  document.documentElement.style.setProperty('--fit', Math.max(1, f).toFixed(3));
+  document.body.classList.toggle('wide', wide);
+}
 fit(); addEventListener('resize', fit);
 
 let ROWS = null, COUNTS = null, openId = null, askId = null, busyId = null, fixT = 0, VIEW = 'app';
 
 /* ---------- 화면 ---------- */
-function show(app) { $('#app').hidden = !app || VIEW !== 'app'; $('#sms').hidden = !app || VIEW !== 'sms'; $('#gate').hidden = app; document.body.classList.toggle('gate', !app); }
+function show(app) { $('#app').hidden = !app || VIEW !== 'app'; $('#sms').hidden = !app || VIEW !== 'sms'; $('#gate').hidden = app; document.body.classList.toggle('gate', !app); document.body.classList.toggle('sms', app && VIEW === 'sms'); }
 function gate(state, info) {
   VIEW = 'app'; show(false);
   const go = $('#go'), who = $('#g-who'), err = $('#g-err');
