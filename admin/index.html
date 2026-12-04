@@ -351,8 +351,14 @@ const TODO = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"
 const fmtNo = n => 'BR-' + String(n || 0).padStart(4, '0');
 const KST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function fmtAt(ms) { const p = {}; KST.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
+/* 배율은 '주소창이 다 보일 때의 화면 높이'(100svh)로 정한다. innerHeight는 스크롤하면서 Safari 주소창·탭 막대가 접히고 펴질 때마다 바뀌어서,
+   그 값으로 배율을 정하면 스크롤할 때마다 화면 전체 크기가 덜컹거린다. (svh를 모르는 브라우저에서는 예전처럼 innerHeight) */
+const vhProbe = document.createElement('div'); vhProbe.id = 'vh'; vhProbe.setAttribute('aria-hidden', 'true');
+vhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+document.body.appendChild(vhProbe);
+const viewH = () => vhProbe.offsetHeight || innerHeight;
 function fit() {                                              // 화면 크기에 맞는 배율과 단 수(한 단·두 단)
-  const W = innerWidth, H = innerHeight, wide = W >= 900 && W / H > 1.15;
+  const W = innerWidth, H = viewH(), wide = W >= 900 && W / H > 1.15;
   const f = wide ? Math.min(W / 1000, H / 640, 2.2) : Math.min(W / 560, 1.6);
   document.documentElement.style.setProperty('--fit', Math.max(1, f).toFixed(3));
   document.body.classList.toggle('wide', wide);
