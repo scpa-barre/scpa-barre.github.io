@@ -44,14 +44,12 @@ body.wide.sms{background:var(--bone)}
 body.wide .app{max-width:1120px;margin:0 auto}
 body.wide #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;background:none}
 body.wide #app .hero{position:sticky;top:0;height:calc(100dvh / var(--fit,1));padding:22px 48px 22px;display:flex;flex-direction:column;overflow-y:auto}
-body.wide #app .hero .brand{margin-top:26px}
-body.wide #app .hero .lock{--lw:184px}
-body.wide #app .hero .stk{font-size:18px}
-body.wide #app .hero .sub{margin-top:20px}
-body.wide #app .hero .stat{margin-top:22px}
-body.wide #app .hero .acts{margin-top:20px}
-body.wide #app .hero .acts2{margin-top:8px}
-body.wide #app .hero .classes{display:none}
+body.wide #app .hero .brand{margin-top:34px}
+body.wide #app .hero .lock{--lw:200px}
+body.wide #app .hero .stk{font-size:19px}
+body.wide #app .hero .sub{margin-top:26px}
+body.wide #app .hero .stat{margin-top:30px}
+body.wide #app .hero .acts{margin-top:28px}
 body.wide #app .hero .updrow{margin-top:auto}
 body.wide #app .list{min-height:calc(100dvh / var(--fit,1));padding:36px 48px 60px;background:var(--bone)}
 body.wide .msg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 96px;align-items:start;padding:22px 48px 40px}
@@ -65,6 +63,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:359px){.acts .btn{font-size:13px}.outbtn{padding-left:10px}}
 
 /* ── 현황 요약 (파란 바탕) ── */
 .hero{position:relative;padding:14px 24px 26px;background:var(--blue);color:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84)}
@@ -83,20 +82,11 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .num{display:flex;align-items:baseline;gap:10px;font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;line-height:.8;white-space:nowrap}
 .num b{font-size:76px;letter-spacing:-.03em}
 .num span{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-stretch:100%;font-size:16px;line-height:1}
-.seat{display:inline-flex;align-items:center;gap:7px;margin-bottom:2px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
-.seat i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.seat.full{background:var(--bone);color:var(--blue);border-color:var(--bone)}
-.seat.full i{display:none}
 .meter{margin-top:16px;height:5px;position:relative}
 .meter::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--line)}
 .meter i{position:absolute;left:0;top:0;height:5px;width:0;background:var(--bone);transition:width .9s cubic-bezier(.6,0,.2,1)}
-.classes{margin-top:16px;border-top:1px solid var(--line)}
-.cls{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
-.cls dt{font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.35}
-.cls dt small{display:block;font-size:12px;color:var(--soft)}
-.cls dd{flex:none;font-size:16px;white-space:nowrap}
 .acts{margin-top:20px;display:flex;gap:8px}
-.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 6px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
 .btn.fill{background:var(--bone);border-color:var(--bone);color:var(--blue)}
 .btn:disabled{opacity:.6;cursor:default}
 .spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
@@ -119,11 +109,11 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .rowbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;padding:13px 0 12px;border:0;background:none;text-align:left;cursor:pointer}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.35}
 .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flag,.st{flex:none;padding:0 7px 1px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:11px;line-height:1.6;white-space:nowrap}
-.flag{padding:0 6px;border:1px solid var(--line)}
-.st.wait{background:rgba(24,56,216,.12)}
-.st.ok{background:var(--blue);color:var(--bone)}
-.st.late{background:var(--err);color:var(--bone)}
+/* 이름 옆에는 꼭 봐야 하는 것만: 72시간 경과(빨강) · 메모 있음(작은 글자). 확정 여부는 오른쪽 줄에 맞춰서 */
+.st.late{flex:none;padding:0 7px 1px;border-radius:999px;background:var(--err);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:11px;line-height:1.6;white-space:nowrap}
+.memo{flex:none;font-size:10px;color:var(--soft)}
+.state{display:flex;align-items:center;gap:5px;font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:12px;line-height:1.5;color:var(--soft);white-space:nowrap}
+.state.ok{font-weight:700;color:var(--blue)}
 .conf{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:var(--soft)}
 .conf b{font-weight:700;color:var(--bone)}
 .conf .late{display:inline-block;margin-left:6px;padding:0 7px 1px;border-radius:999px;background:var(--bone);color:var(--err);font-weight:700;font-size:11px;line-height:1.6;vertical-align:1px}
@@ -214,7 +204,6 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .tab b{flex:none;font-family:'DM Mono',ui-monospace,monospace;font-weight:400;font-size:12px}
 .tab[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bone)}
 .tab.shut{border-style:dashed}
-.acts2{margin-top:8px}
 /* ── 수업 설정 ── */
 .cards{list-style:none;display:flex;flex-direction:column;gap:14px}
 .msg .mcol+.mcol .cards{margin-top:26px}
@@ -255,17 +244,15 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
     <p class="sub">신청 현황 <small id="when"></small></p>
     <div class="stat">
       <p class="num" aria-live="polite"><b id="cnt">–</b><span id="cap"></span></p>
-      <span class="seat" id="seat" hidden><i></i><span></span></span>
     </div>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <p class="conf" id="conf" hidden></p>
-    <dl class="classes" id="classes" hidden></dl>
     <p class="fix" id="fix" hidden><span>신청 폼에 보이는 남은 자리 수가 이 목록과 달라요.</span><button type="button" id="fixbtn">맞추기</button></p>
     <div class="acts">
-      <button class="btn fill" id="sms-open" type="button" disabled>전체 문자 보내기</button>
-      <button class="btn" id="vcf-all" type="button" disabled>연락처에 저장</button>
+      <button class="btn fill" id="sms-open" type="button" disabled>문자 보내기</button>
+      <button class="btn" id="vcf-all" type="button" disabled>연락처 저장</button>
+      <button class="btn" id="set-open" type="button">수업 설정</button>
     </div>
-    <div class="acts acts2"><button class="btn" id="set-open" type="button">수업 설정</button></div>
     <p class="vhint" id="vhint" role="status" hidden></p>
     <div class="updrow"><p class="mono upd" id="upd">Loading…</p><span class="navs"><a class="mono outbtn" href="../" target="_blank" rel="noopener">Open form</a><button class="mono outbtn" id="out" type="button">Log out</button></span></div>
   </section>
@@ -357,6 +344,8 @@ const demo = !FB || new URLSearchParams(location.search).has('demo');
 const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const DONE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.7" fill="none" stroke="#F4F1EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TODO = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 const fmtNo = n => 'BR-' + String(n || 0).padStart(4, '0');
 const KST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 function fmtAt(ms) { const p = {}; KST.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
@@ -408,9 +397,12 @@ function allClasses() {
   return list.map(k => { const t = sched(k); return Object.assign(k, t, { when: t.when || k.when || '', past: !!t.ends && t.ends < now }); })
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start) || a.name.localeCompare(b.name));
 }
-const brief = (k, list) => {                                   // 탭·목록에 쓰는 짧은 이름: "12.13 (일) 11:00" (겹치면 수업 이름을 붙임)
-  const t = k.day ? k.day + (k.start ? ' ' + k.start : '') : k.name;
-  return list.filter(x => (x.day ? x.day + (x.start ? ' ' + x.start : '') : x.name) === t).length > 1 ? t + ' ' + k.name : t;
+const brief = (k, list) => {                                   // 탭·목록에 쓰는 짧은 이름: "12.13 (일)" → 같은 날 수업이 또 있으면 "12.13 (일) 11:00" → 그래도 겹치면 수업 이름까지
+  if (!k.day) return k.name;
+  const same = list.filter(x => x.day === k.day);
+  if (same.length < 2) return k.day;
+  const t = k.day + (k.start ? ' ' + k.start : '');
+  return same.filter(x => x.start === k.start).length > 1 ? t + ' ' + k.name : t;
 };
 const HOLD = 72 * 3600e3;                                      // 신청 뒤 이 시간 안에 확정되지 않으면 '72시간 경과'
 const late = r => !r.ok && !!r.ms && Date.now() - r.ms > HOLD;
@@ -431,36 +423,27 @@ function render() {
   const taking = (cur ? [cur] : classes).some(k => k.open && !k.past);
   $('#cnt').textContent = total;
   $('#cap').textContent = cap ? '/ ' + cap + '명' : '명';
-  const seat = $('#seat'); seat.hidden = !cap;
-  seat.classList.toggle('full', !taking || left === 0);
-  seat.querySelector('span').textContent = !taking ? '신청 닫힘' : left === 0 ? '정원 마감' : '잔여 ' + left + '석';
+  const shut = !classes.length ? '' : !taking ? '신청 닫힘' : left === 0 ? '정원 마감' : '';
   requestAnimationFrame(() => { $('#meter').style.width = cap ? Math.min(100, total / cap * 100) + '%' : '0%'; });
   const mine = scope(), okN = mine.filter(r => r.ok).length, lateN = mine.filter(late).length, conf = $('#conf');
   conf.hidden = !mine.length; conf.textContent = '';
   if (mine.length) { conf.append('확정 ', el('b', null, okN + '명'), ' · 확정 대기 ', el('b', null, (mine.length - okN) + '명')); if (lateN) conf.append(el('span', 'late', '72시간 경과 ' + lateN + '명')); }
-  $('#when').textContent = cur ? [cur.day || cur.when, cur.time, classes.length > 1 ? cur.name : ''].filter(Boolean).join(' · ') : '수업 ' + classes.length + '개';
+  $('#when').textContent = (cur ? [cur.day || cur.when, cur.time, classes.length > 1 ? cur.name : ''] : ['수업 ' + classes.length + '개']).concat(shut).filter(Boolean).join(' · ');
   const days = [...new Set(classes.map(k => k.date))], badge = cur ? cur.badge : classes.length && days.length === 1 ? classes[0].badge : classes.length ? [String(classes.length), 'CLASSES'] : null;
   const stk = $('#stk'); stk.hidden = !(badge && badge[0]); stk.querySelector('b').textContent = badge ? badge[0] : ''; stk.querySelector('i').textContent = badge ? badge[1] : '';
-  const state = k => !k.open ? ' · 닫힘' : k.past ? ' · 지난 수업' : '';
-  const box = $('#classes'); box.textContent = ''; box.hidden = classes.length < 2 || FILTER !== 'all';   // 수업이 여러 개일 때만 수업별 현황
-  classes.forEach(k => {
-    const row = el('div', 'cls'), dt = el('dt', null, k.name), dd = el('dd', null, (by[k.id] || 0) + ' / ' + k.capacity);
-    dt.append(el('small', null, k.when + state(k))); row.append(dt, dd); box.append(row);
-  });
-  // 수업별로 보기
+  // 수업별로 보기 (수업별 인원/정원은 탭에)
   const tabs = $('#tabs'); tabs.textContent = ''; tabs.hidden = classes.length < 2;
   const tab = (id, label, n, shut) => {
     const b = el('button', 'tab' + (shut ? ' shut' : ''), label); b.type = 'button'; b.setAttribute('aria-pressed', String(FILTER === id)); b.append(el('b', null, String(n)));
     b.addEventListener('click', () => { FILTER = id; openId = askId = null; render(); }); tabs.append(b);
   };
-  if (classes.length > 1) { tab('all', '전체', ROWS.length); classes.forEach(k => tab(k.id, brief(k, classes) + (k.open ? '' : ' · 닫힘'), by[k.id] || 0, !k.open || k.past)); }
+  if (classes.length > 1) { tab('all', '전체', ROWS.length); classes.forEach(k => tab(k.id, brief(k, classes) + (k.open ? '' : ' · 닫힘'), (by[k.id] || 0) + '/' + k.capacity, !k.open || k.past)); }
   // 신청 폼이 보는 인원 수(public/status)와 실제 목록이 다르면 맞출 수 있게
   clearTimeout(fixT);
   if (!offNow()) $('#fix').hidden = true;
   else fixT = setTimeout(() => { $('#fix').hidden = !offNow(); }, 2500);   // 새 신청이 들어오는 순간의 잠깐 차이는 넘어가요
   $('#upd').innerHTML = '<i class="live"></i>Live · ' + fmtAt(Date.now()).slice(6);
   $('#sms-open').disabled = $('#vcf-all').disabled = !total;
-  $('#sms-open').textContent = FILTER === 'all' ? '전체 문자 보내기' : '이 수업 문자 보내기';
   paint();
   if (VIEW === 'sms') paintSms();
   if (VIEW === 'set' && !DIRTY) { draft(); paintSet(); }
@@ -473,10 +456,12 @@ function paint() {
   rows.forEach((r, i) => {
     const li = el('li', 'row'); li.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
     const btn = el('button', 'rowbtn'); btn.type = 'button'; btn.setAttribute('aria-expanded', String(openId === r.id));
-    const nm = el('span', 'nm'); nm.append(el('b', null, r.name), late(r) ? el('span', 'st late', '72시간 경과') : el('span', 'st ' + (r.ok ? 'ok' : 'wait'), r.ok ? '확정' : '확정 대기'));
-    if (r.note) nm.append(el('span', 'flag', '주의할 부위'));
+    const nm = el('span', 'nm'); nm.append(el('b', null, r.name));
+    if (late(r)) nm.append(el('span', 'st late', '72시간 경과'));
+    if (r.note) { const m = el('span', 'mono memo', 'Note'); m.title = '주의할 부위를 적었어요'; nm.append(m); }
     const meta = el('span', 'meta', (mixed ? [tag(r), r.phone] : [r.phone, r.level]).filter(Boolean).join(' · '));
-    const side = el('span', 'side'); side.append(el('span', 'mono', r.no)); side.insertAdjacentHTML('beforeend', CHEV);
+    const state = el('span', 'state' + (r.ok ? ' ok' : '')); state.innerHTML = r.ok ? DONE : TODO; state.append(r.ok ? '확정' : '확정 대기');
+    const side = el('span', 'side'); side.append(state); side.insertAdjacentHTML('beforeend', CHEV);
     btn.append(nm, side, meta);
     btn.addEventListener('click', () => { openId = openId === r.id ? null : r.id; askId = null; paint(); });
     li.append(btn);
@@ -485,7 +470,7 @@ function paint() {
       const add = (k, v, cls) => { if (!v) return; dl.append(el('dt', null, k)); const dd = el('dd', cls); if (v instanceof Node) dd.append(v); else dd.textContent = v; dl.append(dd); };
       const k = classes.find(x => x.id === r.classId);
       add('Status', r.ok ? '확정' + (r.okAt ? ' · ' + r.okAt : '') : late(r) ? '확정 대기 · 72시간 경과' : '확정 대기', 'kr');
-      add('Phone', r.phone); add('Email', r.email); add('Class', [r.cls, k ? k.when : ''].filter(Boolean).join(' · '), 'kr'); add('Level', r.level, 'kr'); add('Applied', r.at);
+      add('Phone', r.phone); add('Email', r.email); add('Class', [r.cls, k ? k.when : ''].filter(Boolean).join(' · '), 'kr'); add('Level', r.level, 'kr'); add('Applied', r.at); add('No.', r.no);
       if (r.note) add('Note', el('p', 'note', r.note));
       const links = el('div', 'links'), tel = r.phone.replace(/\D/g, '');
       const a = (cls, href, text) => { const n = el('a', cls, text); n.href = href; links.append(n); };

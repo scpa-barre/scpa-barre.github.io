@@ -80,13 +80,7 @@ button,input,textarea{font:inherit;color:inherit}
   .info{margin-top:22px;border-top:1px solid var(--line)}
   .row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
   .row dd{text-align:right;font-size:17px;line-height:1.3;text-wrap:balance}
-  .row.cl{align-items:center}
-  .row.cl dd small{display:block;margin-top:2px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.4;color:var(--soft)}
-  .row.cl.out dd{opacity:.55}
-  .seat{display:inline-flex;align-items:center;gap:7px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
-  .seat i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.8s ease-in-out infinite}
-  .seat.out{opacity:.6}.seat.out i{display:none}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .seat{flex:none;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}   /* 수업 고르는 칸의 남은 자리 */
   </style>
   <section class="screen blue on" id="s-intro" aria-labelledby="h-intro">
     <div class="head"><span class="mono">THE LAB</span><span class="mono">ONE-DAY CLASS</span></div>
@@ -97,11 +91,9 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div class="kor rise" style="animation-delay:.5s">
       <p class="ko"><span data-c="title">MEN’S BARRE</span> 원데이 클래스 신청</p>
-      <span class="seat" id="seatAll" aria-live="polite"><i></i><span>확인 중</span></span>
     </div>
     <p class="intro rise" data-c="intro" style="animation-delay:.55s"></p>
     <dl class="info rise" style="animation-delay:.6s">
-      <div id="clsRows" hidden></div>
       <div class="row" data-row="period"><dt class="mono">Date</dt><dd data-c="period">…</dd></div>
       <div class="row" data-row="schedule"><dt class="mono">Time</dt><dd data-c="schedule">…</dd></div>
       <div class="row" data-row="place"><dt class="mono">Place</dt><dd data-c="place">…</dd></div>
@@ -534,24 +526,19 @@ const stick = (sel, badge) => document.querySelectorAll(sel).forEach(n => {     
 function renderStatus(st) {
   S.status = st;
   const list = st.classes, one = list.length === 1 ? list[0] : null, many = list.length > 1;
-  // 수업이 하나면 그 수업의 날짜·시간을 그대로, 여러 개면 수업 줄을 따로 보여 준다
-  const c = Object.assign({}, st.config, one ? { period: one.day || st.config.period, schedule: one.time || st.config.schedule } : { period: '', schedule: '' });
+  // 첫 화면은 날짜·시간을 한 줄씩만: 수업이 하나면 그 수업 그대로, 여러 개면 날짜를 묶어서(수업은 다음 단계에서 고른다)
+  const open = list.filter(k => st.pending || k.left > 0), top = open.length ? open : list, solo = top.length === 1 ? top[0] : null;   // 자리가 남은 수업 기준
+  const uniq = f => [...new Set(top.map(f).filter(Boolean))], dayz = uniq(k => k.day), timez = uniq(k => k.time), startz = uniq(k => k.start);
+  const c = Object.assign({}, st.config, solo ? { period: solo.day || st.config.period, schedule: solo.time || st.config.schedule } : {
+    period: !top.length ? '' : dayz.length <= 2 ? dayz.join(' / ') : dayz[0] + ' – ' + dayz[dayz.length - 1],
+    schedule: !top.length ? '' : timez.length === 1 ? timez[0] : dayz.length === 1 && startz.length <= 3 ? startz.join(' / ') : '' });
   document.querySelectorAll('[data-c]').forEach(n => { n.textContent = c[n.dataset.c] || ''; });
   document.querySelectorAll('[data-row]').forEach(r => { r.hidden = !c[r.dataset.row]; });
   if (c.title) document.title = c.title + ' 원데이 클래스 신청';
-  const days = [...new Set(list.map(k => k.date))];
-  stick('#s-intro [data-stk]', !list.length ? null : many && days.length > 1 ? [String(list.length), 'CLASSES'] : list[0].badge || (Array.isArray(c.badge) ? c.badge : null));
+  stick('#s-intro [data-stk]', !top.length ? null : dayz.length > 1 ? [String(top.length), 'CLASSES'] : top[0].badge || (Array.isArray(c.badge) ? c.badge : null));
 
   const pending = !!st.pending;                          // 남은 자리를 아직 확인하는 중
   const seatText = k => pending ? '확인 중' : k.left <= 0 ? '마감' : '잔여 ' + k.left + '석';
-  const rows = $('#clsRows'); rows.hidden = !many; rows.textContent = '';
-  if (many) list.forEach((k, i) => {
-    const row = document.createElement('div'); row.className = 'row cl' + (!pending && k.left <= 0 ? ' out' : '');
-    const dt = document.createElement('dt'); dt.className = 'mono'; dt.textContent = 'Class ' + String(i + 1).padStart(2, '0');
-    const dd = document.createElement('dd'); dd.textContent = k.when;
-    const sm = document.createElement('small'); sm.textContent = k.name + ' · ' + seatText(k); dd.append(sm);
-    row.append(dt, dd); rows.append(row);
-  });
 
   const box = $('#classes'), sig = list.map(k => k.id).join('|');
   $('#clsLegend').textContent = many ? '희망 수업' : '수업';
@@ -577,7 +564,6 @@ function renderStatus(st) {
     lab.querySelector('em').textContent = k.when;
     const tag = lab.querySelector('.seat');
     tag.textContent = seatText(k);
-    tag.classList.toggle('out', full);
     lab.classList.toggle('full', full);
     lab.querySelector('input').disabled = full;
     if (full && S.cls === k.id) { S.cls = null; lostPick = true; }
@@ -589,11 +575,8 @@ function renderStatus(st) {
   if (lostPick) { toast('선택하신 수업은 지금 신청할 수 없어요.'); if (S.screen === 's3') go('s2', true); }
   paintClasses(); check2();
 
-  const all = $('#seatAll'), closed = st.closed || total === 0;
+  const closed = st.closed || total === 0;
   st.closed = closed;
-  all.classList.toggle('out', closed);
-  all.innerHTML = '<i></i><span></span>';
-  all.querySelector('span').textContent = pending ? '확인 중' : closed ? '마감' : '잔여 ' + total + '석';
   const start = $('#start');
   start.disabled = closed;
   start.innerHTML = !list.length ? '지금은 열린 수업이 없어요' : closed ? '모집이 마감됐어요' : '신청 시작하기' + ARROW;
