@@ -1,0 +1,98 @@
+rules_version = '2';
+// MEN'S BARRE 신청 — Firestore 보안 규칙
+// · 누구나: 강좌 설정과 신청 인원 수 읽기, 규칙에 맞는 "신청 한 건" 쓰기
+// · 관리자(아래 이메일로 구글 로그인): 신청자 목록 읽기·취소, 설정 수정
+// · 그 밖의 읽기·쓰기는 모두 거절 (신청자 정보는 관리자만 읽을 수 있음)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ADMIN_EMAIL'];
+    }
+    function cfg() { return get(/databases/$(database)/documents/public/config).data; }
+    function statusNow() { return get(/databases/$(database)/documents/public/status).data; }
+    function statusNext() { return getAfter(/databases/$(database)/documents/public/status).data; }
+    function guardNext() { return getAfter(/databases/$(database)/documents/guard/last).data; }
+    function appDoc(id) { return /databases/$(database)/documents/applications/$(id); }
+    function isOpen(c) {
+      return c.get('closed', false) == false
+        && (c.get('deadline', null) == null || request.time < c.deadline);
+    }
+
+    // 신청 내용 검사
+    function validApp(d, appId, c) {
+      return d.keys().hasOnly(['name', 'phone', 'email', 'classId', 'className', 'level', 'note', 'healthAgree', 'agree', 'seq', 'createdAt'])
+        && d.keys().hasAll(['name', 'phone', 'email', 'classId', 'className', 'level', 'note', 'healthAgree', 'agree', 'seq', 'createdAt'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 30
+        && d.phone is string && d.phone.matches('^01[0-9]-[0-9]{3,4}-[0-9]{4}$')
+        && appId == d.phone                                         // 문서 이름 = 연락처 → 같은 연락처로 두 번 신청 못 함
+        && d.email is string && d.email.size() <= 80
+        && d.classId is string && d.classId in c.classes
+        && d.className is string && d.className.size() <= 40
+        && d.level is string && d.level.size() <= 20
+        && d.note is string && d.note.size() <= 300
+        && d.healthAgree is bool && (d.note == '' || d.healthAgree == true)
+        && d.agree == true
+        && d.seq is int
+        && d.createdAt == request.time;
+    }
+
+    // 신청 한 건 = ① 신청 문서 ② 연결 문서(guard/last) ③ 인원 수 +1 — 셋이 반드시 한 묶음으로 저장돼야 함
+    function canApply(appId) {
+      let d = request.resource.data;
+      let c = cfg();
+      let now = statusNow();
+      let next = statusNext();
+      let g = guardNext();
+      return isOpen(c)
+        && validApp(d, appId, c)
+        && next.seq == now.seq + 1
+        && d.seq == next.seq
+        && g.seq == next.seq
+        && g.app == appId;
+    }
+    match /applications/{appId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if canApply(appId);
+    }
+
+    // "이번 묶음에서 새로 만든 신청 문서가 무엇인지"를 가리키는 문서. 아무도 읽을 수 없음
+    function canPoint() {
+      let d = request.resource.data;
+      let now = statusNow();
+      let next = statusNext();
+      return d.keys().hasOnly(['seq', 'app'])
+        && d.seq == next.seq
+        && next.seq == now.seq + 1
+        && d.app is string
+        && !exists(appDoc(d.app))
+        && existsAfter(appDoc(d.app));
+    }
+    match /guard/last {
+      allow create, update: if canPoint();
+    }
+
+    // 인원 수는 "방금 만든 신청 한 건"에 맞춰 1씩만, 정원 안에서만 올릴 수 있음
+    function canCount() {
+      let next = request.resource.data;
+      let now = resource.data;
+      let g = guardNext();
+      let cid = getAfter(appDoc(g.app)).data.classId;
+      let c = cfg();
+      return next.diff(now).affectedKeys().hasOnly(['counts', 'seq'])
+        && next.seq == now.seq + 1
+        && g.seq == next.seq
+        && !exists(appDoc(g.app))
+        && next.counts.diff(now.counts).affectedKeys().hasOnly([cid])
+        && next.counts[cid] == now.counts.get(cid, 0) + 1
+        && next.counts[cid] <= c.classes[cid].capacity;
+    }
+    match /public/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow update: if docId == 'status' && canCount();
+    }
+  }
+}

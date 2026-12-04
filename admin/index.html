@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1838D8">
+<meta name="apple-mobile-web-app-title" content="BARRE 관리">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>MEN’S BARRE 신청 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@150,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 신청 폼과 한 벌: 코발트 #1838D8 + 본 화이트 #F4F1EA, Instrument Serif Italic / Anybody 와이드 / DM Mono 라벨
+   위는 파란 바탕의 현황 요약, 아래는 흰 바탕의 신청자 목록 */
+:root{--blue:#1838D8;--bone:#F4F1EA;--navy:#0D1F8C;--err:#C8321F}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bone);color:var(--blue);font:15px/1.6 'Archivo','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.app{max-width:560px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bone)}
+/* 태블릿·PC: 폰용 화면을 폭에 맞춰 통째로 키운다(--fit은 아래 스크립트가 계산) */
+@media (min-width:640px){.app,.deny{zoom:var(--fit,1)}.app{min-height:calc(100dvh / var(--fit,1))}.deny{max-width:560px;margin:0 auto;min-height:calc(100dvh / var(--fit,1))}body.gate{background:var(--blue)}}
+.mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.kr{font-family:'Noto Sans KR',sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── 현황 요약 (파란 바탕) ── */
+.hero{position:relative;padding:14px 24px 26px;background:var(--blue);color:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84)}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rule{height:1px;background:var(--line);transform-origin:left;animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+.brand{position:relative;margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lock{--lw:150px}
+.mens{display:block;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:calc(var(--lw)*.504);line-height:.78;letter-spacing:-.02em;margin-left:calc(var(--lw)*.018);white-space:nowrap}
+.barre{display:block;font-family:'Anybody','Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:150%;font-size:calc(var(--lw)*.1933);line-height:.86;margin:calc(var(--lw)*.0084) 0 0 calc(var(--lw)*-.0126);white-space:nowrap}
+.stk{flex:none;width:3.96em;height:3.96em;border-radius:50%;background:var(--bone);color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;font-size:15px;white-space:nowrap}
+.stk b{font-size:1em;line-height:.8;letter-spacing:-.02em}
+.stk i{margin-top:.5em;font-style:normal;font-size:.41em;line-height:.8;letter-spacing:.32em;padding-left:.32em}
+.sub{margin-top:18px;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:15px;line-height:1.4}
+.sub small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--soft)}
+.stat{margin-top:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.num{display:flex;align-items:baseline;gap:10px;font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;line-height:.8;white-space:nowrap}
+.num b{font-size:76px;letter-spacing:-.03em}
+.num span{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-stretch:100%;font-size:16px;line-height:1}
+.seat{display:inline-flex;align-items:center;gap:7px;margin-bottom:2px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
+.seat i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.seat.full{background:var(--bone);color:var(--blue);border-color:var(--bone)}
+.seat.full i{display:none}
+.meter{margin-top:16px;height:5px;position:relative}
+.meter::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--line)}
+.meter i{position:absolute;left:0;top:0;height:5px;width:0;background:var(--bone);transition:width .9s cubic-bezier(.6,0,.2,1)}
+.classes{margin-top:16px;border-top:1px solid var(--line)}
+.cls{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cls dt{font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.35}
+.cls dt small{display:block;font-size:12px;color:var(--soft)}
+.cls dd{flex:none;font-size:16px;white-space:nowrap}
+.acts{margin-top:20px;display:flex;gap:8px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.fill{background:var(--bone);border-color:var(--bone);color:var(--blue)}
+.btn:disabled{opacity:.6;cursor:default}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.upd{margin-top:14px;color:var(--soft)}
+
+/* ── 신청자 목록 (흰 바탕) ── */
+.list{padding:22px 24px 40px;--line:rgba(24,56,216,.45);--soft:rgba(24,56,216,.86)}
+.find{position:relative}
+.find input{width:100%;padding:10px 40px 10px 0;border:0;border-bottom:1px solid var(--blue);border-radius:0;background:transparent;font-size:17px;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:rgba(24,56,216,.42)}
+.find input:focus{outline:none;box-shadow:0 2px 0 var(--blue)}
+.find svg{position:absolute;right:2px;top:13px;pointer-events:none}
+.bar{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rows{margin-top:10px;list-style:none;border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line);animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.rowbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;padding:13px 0 12px;border:0;background:none;text-align:left;cursor:pointer}
+.nm{display:flex;align-items:center;gap:8px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.35}
+.nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag{flex:none;padding:0 7px 1px;border-radius:999px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:11px;line-height:1.6;white-space:nowrap}
+.meta{grid-column:1;font-size:14px;line-height:1.4;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.side svg{transition:transform .25s}
+.rowbtn[aria-expanded="true"] .side svg{transform:rotate(180deg)}
+.more{padding:2px 0 16px;animation:rise .3s ease-out both}
+.more dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:7px 12px;align-items:baseline;font-size:15px;line-height:1.45}
+.more dt{font-family:'DM Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.more dd{font-family:'Archivo','Noto Sans KR',sans-serif}
+.more dd.kr{font-family:'Noto Sans KR',sans-serif}
+.note{padding:8px 12px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.links{margin-top:14px;display:flex;gap:8px}
+.links a{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.links a.call{background:var(--blue);color:var(--bone)}
+.links a.sms,.links a.mail{border:1px solid var(--line)}
+.empty{padding:44px 0 20px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft);text-wrap:balance}
+.empty .disp{display:block;margin-bottom:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:44px;line-height:1;color:var(--blue)}
+.demo{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;padding:3px 12px 4px;border-radius:0 0 8px 8px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:11px;white-space:nowrap}
+/* 권한 없음 */
+.deny{min-height:100vh;min-height:100dvh;padding:14px 24px 40px;background:var(--blue);color:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84);display:flex;flex-direction:column}
+.deny .disp{margin-top:84px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:64px;line-height:.92;letter-spacing:-.015em}
+.deny h1{margin-top:14px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:20px;line-height:1.35}
+.deny p{margin-top:8px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
+/* 로그인 */
+.deny .go{margin-top:28px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;cursor:pointer}
+.deny .go:disabled{opacity:.6;cursor:default}
+.deny .who{margin-top:14px;color:var(--soft);text-transform:none;letter-spacing:.04em;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.deny .err{margin-top:14px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6}
+/* 신청 취소 · 인원 수 맞추기 */
+.cut{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
+.cut button{flex:none;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.cut button.sure{background:var(--err);border-color:var(--err);color:var(--bone)}
+.cut button:disabled{opacity:.6;cursor:default}
+.cut span{color:var(--soft)}
+.cut.ask{flex-direction:column;align-items:stretch;gap:8px}
+.cut.ask>span:first-child{color:var(--err);font-weight:500}
+.fix{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
+.fix button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.live{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:currentColor;vertical-align:1px}
+</style>
+</head>
+<body class="gate">
+<main class="app" id="app" hidden>
+  <!-- ───────── 현황 요약 ───────── -->
+  <section class="hero" aria-labelledby="h-title">
+    <p class="demo" id="demo" hidden>미리보기 · 예시 데이터</p>
+    <div class="head"><span class="mono" data-c="place">THE LAB</span><span class="mono">Admin</span></div>
+    <div class="rule"></div>
+    <div class="brand">
+      <h1 class="lock" id="h-title"><span class="mens">Men’s</span> <span class="barre">BARRE</span></h1>
+      <span class="stk" id="stk" aria-hidden="true" hidden><b></b><i></i></span>
+    </div>
+    <p class="sub">신청 현황 <small id="when"></small></p>
+    <div class="stat">
+      <p class="num" aria-live="polite"><b id="cnt">–</b><span id="cap"></span></p>
+      <span class="seat" id="seat" hidden><i></i><span></span></span>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <dl class="classes" id="classes" hidden></dl>
+    <p class="fix" id="fix" hidden><span>신청 폼에 보이는 남은 자리 수가 이 목록과 달라요.</span><button type="button" id="fixbtn">맞추기</button></p>
+    <div class="acts">
+      <a class="btn fill" href="../" target="_blank" rel="noopener">신청 폼 열기 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
+      <button class="btn" id="out" type="button">로그아웃</button>
+    </div>
+    <p class="mono upd" id="upd">Loading…</p>
+  </section>
+
+  <!-- ───────── 신청자 목록 ───────── -->
+  <section class="list" aria-labelledby="h-list">
+    <div class="find">
+      <label for="q" class="kr" style="display:block;font-size:13px;font-weight:500">신청자 찾기</label>
+      <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="이름 또는 연락처" autocomplete="off">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="top:34px"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </div>
+    <div class="bar"><h2 class="mono" id="h-list">Applicants</h2><span class="mono" id="shown"></span></div>
+    <ol class="rows" id="rows"></ol>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+</main>
+
+<!-- 로그인 전 · 관리자가 아닐 때 -->
+<main class="deny" id="gate">
+  <div class="head"><span class="mono" data-c="place">THE LAB</span><span class="mono">Admin</span></div>
+  <div class="rule"></div>
+  <p class="disp" aria-hidden="true">Staff only</p>
+  <h1 id="g-title">관리자 전용 페이지예요</h1>
+  <p id="g-text">확인하는 중이에요…</p>
+  <button class="go" id="go" type="button" hidden>Google 계정으로 로그인</button>
+  <p class="mono who" id="g-who" hidden></p>
+  <p class="err" id="g-err" role="alert" hidden></p>
+</main>
+
+<script src="../config.js"></script>
+<script type="module">
+/* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
+   (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
+const MB = window.MB || { info: {}, classes: [] };
+const FB = MB.firebase && MB.firebase.projectId && MB.firebase.apiKey ? MB.firebase : null;
+const demo = !FB || new URLSearchParams(location.search).has('demo');
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const fmtNo = n => 'BR-' + String(n || 0).padStart(4, '0');
+const KST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function fmtAt(ms) { const p = {}; KST.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; }); return p.month + '.' + p.day + ' ' + p.hour + ':' + p.minute; }
+function fit() { document.documentElement.style.setProperty('--fit', Math.min(1.35, Math.max(1, innerWidth / 620)).toFixed(3)); }
+fit(); addEventListener('resize', fit);
+
+let ROWS = null, COUNTS = null, openId = null, askId = null, busyId = null, fixT = 0;
+
+/* ---------- 화면 ---------- */
+function show(app) { $('#app').hidden = !app; $('#gate').hidden = app; document.body.classList.toggle('gate', !app); }
+function gate(state, info) {
+  show(false);
+  const go = $('#go'), who = $('#g-who'), err = $('#g-err');
+  err.hidden = true; who.hidden = true; go.hidden = false; go.disabled = false;
+  if (state === 'checking') { $('#g-title').textContent = '관리자 전용 페이지예요'; $('#g-text').textContent = '확인하는 중이에요…'; go.hidden = true; }
+  if (state === 'signin') { $('#g-title').textContent = '관리자 전용 페이지예요'; $('#g-text').textContent = '관리자 구글 계정으로 로그인하면 신청 현황이 열려요. 한 번 로그인해 두면 다음부터는 바로 열려요.'; go.textContent = 'Google 계정으로 로그인'; }
+  if (state === 'denied') { $('#g-title').textContent = '이 계정으로는 열 수 없어요'; $('#g-text').textContent = '관리자로 등록된 구글 계정이 아니에요. 관리자 계정으로 다시 로그인해 주세요.'; go.textContent = '다른 계정으로 로그인'; who.hidden = !info; who.textContent = info || ''; }
+  if (state === 'error') { err.hidden = false; err.textContent = info; }
+}
+function head() {
+  const c = MB.info || {};
+  document.querySelectorAll('[data-c]').forEach(n => { if (c[n.dataset.c]) n.textContent = String(c[n.dataset.c]).split(' · ')[0]; });
+  const badge = Array.isArray(c.badge) ? c.badge : [], stk = $('#stk');
+  stk.hidden = !badge[0]; stk.querySelector('b').textContent = badge[0] || ''; stk.querySelector('i').textContent = badge[1] || '';
+  $('#when').textContent = [c.period, c.schedule].filter(Boolean).join(' · ');
+}
+function offNow() {
+  if (!ROWS || !COUNTS || busyId) return false;
+  const by = {}; ROWS.forEach(r => { by[r.classId] = (by[r.classId] || 0) + 1; });
+  return [...new Set(Object.keys(by).concat(Object.keys(COUNTS)))].some(id => (by[id] || 0) !== (COUNTS[id] || 0));
+}
+function render() {
+  if (!ROWS) return;
+  const classes = MB.classes || [], by = {};
+  ROWS.forEach(r => { by[r.classId] = (by[r.classId] || 0) + 1; });
+  const total = ROWS.length, cap = classes.reduce((a, k) => a + (Number(k.capacity) || 0), 0), left = Math.max(0, cap - total);
+  $('#cnt').textContent = total;
+  $('#cap').textContent = cap ? '/ ' + cap + '명' : '명';
+  const seat = $('#seat'); seat.hidden = !cap;
+  seat.classList.toggle('full', cap > 0 && left === 0);
+  seat.querySelector('span').textContent = left === 0 ? '정원 마감' : '잔여 ' + left + '석';
+  requestAnimationFrame(() => { $('#meter').style.width = cap ? Math.min(100, total / cap * 100) + '%' : '0%'; });
+  const box = $('#classes'); box.textContent = ''; box.hidden = classes.length < 2;      // 반이 여러 개일 때만 반별 현황
+  classes.forEach(k => {
+    const row = el('div', 'cls'), dt = el('dt', null, k.name), dd = el('dd', null, (by[k.id] || 0) + ' / ' + k.capacity);
+    dt.append(el('small', null, k.when)); row.append(dt, dd); box.append(row);
+  });
+  // 신청 폼이 보는 인원 수(public/status)와 실제 목록이 다르면 맞출 수 있게
+  clearTimeout(fixT);
+  if (!offNow()) $('#fix').hidden = true;
+  else fixT = setTimeout(() => { $('#fix').hidden = !offNow(); }, 2500);   // 새 신청이 들어오는 순간의 잠깐 차이는 넘어가요
+  $('#upd').innerHTML = '<i class="live"></i>Live · ' + fmtAt(Date.now()).slice(6);
+  paint();
+}
+function paint() {
+  const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = ROWS.filter(r => !q || r.name.toLowerCase().includes(q) || (qd && r.phone.replace(/\D/g, '').includes(qd)));
+  const list = $('#rows'); list.textContent = '';
+  rows.forEach((r, i) => {
+    const li = el('li', 'row'); li.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
+    const btn = el('button', 'rowbtn'); btn.type = 'button'; btn.setAttribute('aria-expanded', String(openId === r.id));
+    const nm = el('span', 'nm'); nm.append(el('b', null, r.name)); if (r.note) nm.append(el('span', 'flag', '주의할 부위'));
+    const meta = el('span', 'meta', [r.phone, r.level].filter(Boolean).join(' · '));
+    const side = el('span', 'side'); side.append(el('span', 'mono', r.no)); side.insertAdjacentHTML('beforeend', CHEV);
+    btn.append(nm, side, meta);
+    btn.addEventListener('click', () => { openId = openId === r.id ? null : r.id; askId = null; paint(); });
+    li.append(btn);
+    if (openId === r.id) {
+      const more = el('div', 'more'), dl = el('dl');
+      const add = (k, v, cls) => { if (!v) return; dl.append(el('dt', null, k)); const dd = el('dd', cls); if (v instanceof Node) dd.append(v); else dd.textContent = v; dl.append(dd); };
+      add('Phone', r.phone); add('Email', r.email); add('Class', r.cls, 'kr'); add('Level', r.level, 'kr'); add('Applied', r.at);
+      if (r.note) add('Note', el('p', 'note', r.note));
+      const links = el('div', 'links'), tel = r.phone.replace(/\D/g, '');
+      const a = (cls, href, text) => { const n = el('a', cls, text); n.href = href; links.append(n); };
+      a('call', 'tel:' + tel, '전화'); a('sms', 'sms:' + tel, '문자'); if (r.email) a('mail', 'mailto:' + r.email, '메일');
+      // 신청 취소: 한 번 더 물어본 뒤 지워요 (자리도 하나 다시 열려요)
+      const cut = el('div', 'cut' + (askId === r.id ? ' ask' : ''));
+      if (askId === r.id) {
+        const keep = el('button', null, '그대로 두기'), sure = el('button', 'sure', busyId === r.id ? '취소하는 중…' : '신청 취소하기');
+        keep.type = sure.type = 'button'; keep.disabled = sure.disabled = busyId === r.id;
+        keep.addEventListener('click', () => { askId = null; paint(); });
+        sure.addEventListener('click', () => cancel(r));
+        const box = el('span'); box.style.cssText = 'display:flex;gap:8px;justify-content:flex-end'; box.append(keep, sure);
+        cut.append(el('span', null, '지우면 되돌릴 수 없어요.'), box);
+      } else {
+        const b = el('button', null, '신청 취소'); b.type = 'button';
+        b.addEventListener('click', () => { askId = r.id; paint(); });
+        cut.append(el('span', null, '신청을 취소하면 자리가 다시 열려요.'), b);
+      }
+      more.append(dl, links, cut); li.append(more);
+    }
+    list.append(li);
+  });
+  $('#shown').textContent = q ? rows.length + ' / ' + ROWS.length : ROWS.length + (ROWS.length === 1 ? ' person' : ' people');
+  const empty = $('#empty'); empty.hidden = rows.length > 0; empty.textContent = '';
+  if (!rows.length) { empty.append(el('span', 'disp', q ? 'No match' : 'Not yet'), document.createTextNode(q ? '찾는 신청자가 없어요. 이름이나 번호를 다시 확인해 주세요.' : '아직 신청자가 없어요. 신청이 들어오면 여기에 바로 보여요.')); }
+}
+$('#q').addEventListener('input', () => { if (ROWS) paint(); });
+head();
+
+/* ---------- 데이터 ---------- */
+let cancel = () => {};
+if (demo) {
+  const D = [['김민준', '010-1234-5678', 'minjun@example.com', '처음이에요', ''], ['이서준', '010-2345-6789', '', '조금 해봤어요', '허리 통증이 있어 숙이는 동작은 천천히 하고 싶어요.'],
+    ['박도윤', '010-3456-7890', 'doyun@example.com', '처음이에요', ''], ['최지호', '010-4567-8901', '', '꾸준히 해요', ''], ['정우진', '010-5678-9012', 'woojin@example.com', '처음이에요', '무릎 수술 이력'],
+    ['강현우', '010-6789-0123', '', '조금 해봤어요', ''], ['윤태오', '010-7890-1234', 'taeo@example.com', '처음이에요', '']];
+  const c0 = (MB.classes || [])[0] || { id: 'A', name: '원데이 클래스' };
+  ROWS = D.map((d, i) => ({ id: 'd' + i, no: fmtNo(D.length - i), at: fmtAt(Date.now() - i * 5.3e6), name: d[0], phone: d[1], email: d[2], classId: c0.id, cls: c0.name, level: d[3], note: d[4] }));
+  COUNTS = { [c0.id]: ROWS.length };
+  cancel = r => { ROWS = ROWS.filter(x => x.id !== r.id); COUNTS[r.classId]--; askId = openId = null; render(); };
+  $('#demo').hidden = false; $('#out').hidden = true;
+  show(true); render();
+} else start();
+
+async function start() {
+  gate('checking');
+  let A, F;
+  try {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const m = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
+    A = m[1]; F = m[2];
+    var app = m[0].initializeApp(FB);
+  } catch (e) { gate('signin'); gate('error', '연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.'); $('#go').hidden = true; return; }
+  const auth = A.getAuth(app), db = F.getFirestore(app);
+  const cfgRef = F.doc(db, 'public', 'config'), stRef = F.doc(db, 'public', 'status');
+  let stop = [];
+  const off = () => { stop.forEach(f => f()); stop = []; ROWS = COUNTS = null; };
+
+  $('#go').addEventListener('click', () => {
+    const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    $('#go').disabled = true;
+    A.signInWithPopup(auth, p).catch(e => {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return A.signInWithRedirect(auth, p);
+      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+      gate(auth.currentUser ? 'denied' : 'signin'); gate('error', '로그인하지 못했어요. 잠시 후 다시 눌러 주세요. (' + (e.code || e.message) + ')');
+    }).finally(() => { $('#go').disabled = false; });
+  });
+  $('#out').addEventListener('click', () => A.signOut(auth));
+  A.getRedirectResult(auth).catch(() => {});
+
+  A.onAuthStateChanged(auth, user => {
+    off();
+    if (!user) { gate('signin'); return; }
+    gate('checking');
+    const q = F.query(F.collection(db, 'applications'), F.orderBy('createdAt', 'desc'));
+    let first = true;
+    stop.push(F.onSnapshot(q, snap => {
+      ROWS = snap.docs.map(d => { const x = d.data(); return { id: d.id, no: fmtNo(x.seq), at: x.createdAt ? fmtAt(x.createdAt.toMillis()) : '', name: x.name || '', phone: x.phone || '', email: x.email || '', classId: x.classId, cls: x.className || '', level: x.level || '', note: x.note || '' }; });
+      if (first) { first = false; show(true); sync().catch(() => {}); }
+      render();
+    }, e => {
+      off();
+      if (e.code === 'permission-denied') gate('denied', user.email || '');
+      else { gate('signin'); gate('error', '신청 현황을 불러오지 못했어요. 새로고침해 주세요. (' + (e.code || e.message) + ')'); }
+    }));
+    stop.push(F.onSnapshot(stRef, s => { COUNTS = s.exists() ? (s.data().counts || {}) : {}; render(); }, () => {}));
+  });
+
+  /* 강좌 설정(config.js)을 서버 규칙이 보는 문서에 맞춰 둔다: 정원·마감이 바뀌면 관리자 페이지를 한 번 열면 반영 */
+  function deadline() {
+    const m = String((MB.info || {}).deadline || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], (m[4] ? +m[4] : 23) - 9, m[5] ? +m[5] : 59) : null;
+  }
+  async function sync() {
+    const want = { classes: {}, closed: false, deadline: deadline() };
+    (MB.classes || []).forEach(c => { want.classes[c.id] = { name: String(c.name || ''), when: String(c.when || ''), capacity: Number(c.capacity) || 0 }; });
+    const flat = o => JSON.stringify(Object.keys(o.classes || {}).sort().map(k => [k, o.classes[k].name, o.classes[k].when, o.classes[k].capacity]).concat([!!o.closed, o.deadline && o.deadline.toMillis ? o.deadline.toMillis() : o.deadline || null]));
+    const [c, s] = await Promise.all([F.getDoc(cfgRef), F.getDoc(stRef)]);
+    if (!c.exists() || flat(c.data()) !== flat(want)) await F.setDoc(cfgRef, Object.assign({}, want, { deadline: want.deadline ? F.Timestamp.fromMillis(want.deadline) : null }));
+    if (!s.exists()) await F.setDoc(stRef, { counts: {}, seq: 0 });
+  }
+  cancel = async r => {
+    if (busyId) return;
+    busyId = r.id; paint();
+    try {
+      const b = F.writeBatch(db);
+      b.delete(F.doc(db, 'applications', r.id));
+      if (COUNTS && (COUNTS[r.classId] || 0) > 0) b.update(stRef, { ['counts.' + r.classId]: F.increment(-1) });
+      await b.commit();
+      openId = askId = null;
+    } catch (e) { alert('취소하지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+    busyId = null; render();
+  };
+  $('#fixbtn').addEventListener('click', async () => {
+    if (!ROWS) return;
+    const by = {}; ROWS.forEach(r => { by[r.classId] = (by[r.classId] || 0) + 1; });
+    $('#fixbtn').disabled = true;
+    try { await F.updateDoc(stRef, { counts: by }); } catch (e) { alert('맞추지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+    $('#fixbtn').disabled = false;
+  });
+}
+</script>
+</body>
+</html>
