@@ -74,7 +74,9 @@ a{color:inherit}
 .spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 .updrow{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .upd{color:var(--soft)}
-.outbtn{border:0;background:none;color:var(--soft);padding:16px 0 16px 16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.navs{display:flex;align-items:center}
+.outbtn{border:0;background:none;color:var(--soft);padding:16px 0 16px 18px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.vhint{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;color:var(--soft);text-wrap:pretty}
 
 /* ── 신청자 목록 (흰 바탕) ── */
 .list{padding:22px 24px 40px;--line:rgba(24,56,216,.45);--soft:rgba(24,56,216,.86)}
@@ -101,9 +103,9 @@ a{color:inherit}
 .more dd.kr{font-family:'Noto Sans KR',sans-serif}
 .note{padding:8px 12px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;white-space:pre-wrap}
 .links{margin-top:14px;display:flex;gap:8px}
-.links a{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.links a,.links button{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
 .links a.call{background:var(--blue);color:var(--bone)}
-.links a.sms,.links a.mail{border:1px solid var(--line)}
+.links a.sms,.links a.mail,.links button{border:1px solid var(--line);background:none;cursor:pointer}
 .empty{padding:44px 0 20px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft);text-wrap:balance}
 .empty .disp{display:block;margin-bottom:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:44px;line-height:1;color:var(--blue)}
 .demo{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;padding:3px 12px 4px;border-radius:0 0 8px 8px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:11px;white-space:nowrap}
@@ -190,9 +192,10 @@ a{color:inherit}
     <p class="fix" id="fix" hidden><span>신청 폼에 보이는 남은 자리 수가 이 목록과 달라요.</span><button type="button" id="fixbtn">맞추기</button></p>
     <div class="acts">
       <button class="btn fill" id="sms-open" type="button" disabled>전체 문자 보내기</button>
-      <a class="btn" href="../" target="_blank" rel="noopener">신청 폼 열기 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
+      <button class="btn" id="vcf-all" type="button" disabled>연락처에 저장</button>
     </div>
-    <div class="updrow"><p class="mono upd" id="upd">Loading…</p><button class="mono outbtn" id="out" type="button">Log out</button></div>
+    <p class="vhint" id="vhint" role="status" hidden></p>
+    <div class="updrow"><p class="mono upd" id="upd">Loading…</p><span class="navs"><a class="mono outbtn" href="../" target="_blank" rel="noopener">Open form</a><button class="mono outbtn" id="out" type="button">Log out</button></span></div>
   </section>
 
   <!-- ───────── 신청자 목록 ───────── -->
@@ -308,7 +311,7 @@ function render() {
   if (!offNow()) $('#fix').hidden = true;
   else fixT = setTimeout(() => { $('#fix').hidden = !offNow(); }, 2500);   // 새 신청이 들어오는 순간의 잠깐 차이는 넘어가요
   $('#upd').innerHTML = '<i class="live"></i>Live · ' + fmtAt(Date.now()).slice(6);
-  $('#sms-open').disabled = !ROWS.length;
+  $('#sms-open').disabled = $('#vcf-all').disabled = !ROWS.length;
   paint();
   if (VIEW === 'sms') paintSms();
 }
@@ -333,6 +336,7 @@ function paint() {
       const links = el('div', 'links'), tel = r.phone.replace(/\D/g, '');
       const a = (cls, href, text) => { const n = el('a', cls, text); n.href = href; links.append(n); };
       a('call', 'tel:' + tel, '전화'); a('sms', 'sms:' + tel, '문자'); if (r.email) a('mail', 'mailto:' + r.email, '메일');
+      const vc = el('button', null, '연락처'); vc.type = 'button'; vc.setAttribute('aria-label', r.name + ' 연락처에 저장'); vc.addEventListener('click', () => saveContacts([r], r.name)); links.append(vc);
       // 신청 취소: 한 번 더 물어본 뒤 지워요 (자리도 하나 다시 열려요)
       const cut = el('div', 'cut' + (askId === r.id ? ' ask' : ''));
       if (askId === r.id) {
@@ -357,6 +361,26 @@ function paint() {
 }
 $('#q').addEventListener('input', () => { if (ROWS) paint(); });
 head();
+
+/* ---------- 연락처에 저장 ----------
+   신청자 정보를 연락처 파일(.vcf)로 내려받는다. 파일을 열면 휴대폰·맥의 연락처 앱이 추가할지 물어본다.
+   회사 칸에 강좌 이름을 넣어 두므로, 나중에 연락처에서 그 이름으로 찾아 한꺼번에 지울 수 있다. */
+const vesc = t => String(t || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+function vcard(r) {
+  const c = MB.info || {}, L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:;' + vesc(r.name.trim()) + ';;;', 'FN:' + vesc(r.name.trim()), 'ORG:' + vesc(c.title || 'MEN’S BARRE'), 'TEL;TYPE=CELL:' + vesc(r.phone)];
+  if (r.email) L.push('EMAIL;TYPE=INTERNET:' + vesc(r.email));
+  L.push('NOTE:' + vesc([r.cls, c.period, '신청번호 ' + r.no].filter(Boolean).join(' · ')), 'END:VCARD');
+  return L.join('\r\n');
+}
+function saveContacts(rows, name) {
+  if (!rows.length) return;
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([rows.map(vcard).join('\r\n') + '\r\n'], { type: 'text/vcard;charset=utf-8' }));
+  a.download = name + '.vcf'; a.hidden = true; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  const h = $('#vhint'); h.hidden = false;
+  h.textContent = '연락처 파일(' + (rows.length > 1 ? rows.length + '명' : rows[0].name) + ')을 내려받았어요. 파일을 열고 연락처에 추가를 눌러 주세요.';
+}
+$('#vcf-all').addEventListener('click', () => { if (ROWS) saveContacts(ROWS.slice().reverse(), 'MENS BARRE 신청자 ' + ROWS.length + '명'); });
 
 /* ---------- 전체 문자 보내기 ----------
    웹페이지가 문자를 직접 보낼 수는 없어서, 받는 사람·내용이 채워진 문자 앱 창을 한 명씩 열어 준다(전송은 문자 앱에서).
@@ -418,6 +442,30 @@ $('#m-token').addEventListener('click', () => {
 });
 $('#m-reset').addEventListener('click', () => { M.sent.clear(); keep(); paintSms(); });
 
+/* ---------- 구글 로그인 ----------
+   팝업이나 보조 창 없이, 이 탭이 구글 로그인 화면으로 갔다가 돌아오는 방식 (팝업 방식은 아이패드·아이폰 Safari에서 막힌다).
+   돌아올 때 주소 뒤에 붙어 오는 확인서(ID 토큰)로 Firebase에 로그인한다. 확인서는 읽자마자 주소창에서 지운다. */
+const GID = MB.googleClientId || '';
+const HOME = new URL('.', location.href).href;                 // 구글에 등록해 둔 '돌아올 주소'와 글자 하나까지 같아야 한다: …/admin/
+const rand = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+function toGoogle() {
+  const state = rand(), nonce = rand();
+  try { localStorage.setItem('mb-login', JSON.stringify({ state: state, nonce: nonce, t: Date.now() })); } catch (e) {}
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GID, redirect_uri: HOME, response_type: 'id_token', scope: 'openid email', nonce: nonce, state: state, prompt: 'select_account' }));
+}
+function fromGoogle() {                                        // 구글에서 막 돌아왔으면 { idToken } 또는 { error }, 아니면 null
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('id_token') && !h.has('error')) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('mb-login') || 'null'); localStorage.removeItem('mb-login'); } catch (e) {}
+  if (h.has('error')) return { error: h.get('error') };
+  const tok = h.get('id_token'); let nonce = '';
+  try { nonce = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce || ''; } catch (e) {}
+  if (!saved || h.get('state') !== saved.state || nonce !== saved.nonce || Date.now() - saved.t > 15 * 60000) return { error: 'mismatch' };   // 내가 방금 시작한 로그인이 맞는지
+  return { idToken: tok };
+}
+
 /* ---------- 데이터 ---------- */
 let cancel = () => {};
 if (demo) {
@@ -433,6 +481,7 @@ if (demo) {
 } else start();
 
 async function start() {
+  const came = GID ? fromGoogle() : null;
   gate('checking');
   let A, F;
   try {
@@ -446,9 +495,11 @@ async function start() {
   let stop = [];
   const off = () => { stop.forEach(f => f()); stop = []; ROWS = COUNTS = null; };
 
+  let entering = !!(came && came.idToken);
   $('#go').addEventListener('click', () => {
-    const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
     $('#go').disabled = true;
+    if (GID) { toGoogle(); return; }
+    const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
     A.signInWithPopup(auth, p).catch(e => {
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return A.signInWithRedirect(auth, p);
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
@@ -456,12 +507,15 @@ async function start() {
     }).finally(() => { $('#go').disabled = false; });
   });
   $('#out').addEventListener('click', () => A.signOut(auth));
-  A.getRedirectResult(auth).catch(() => {});
+  addEventListener('pageshow', e => { if (e.persisted) $('#go').disabled = false; });      // 구글 화면에서 뒤로 돌아왔을 때 버튼 다시 켜기
+  const why = { access_denied: '로그인을 취소했어요.', mismatch: '로그인 확인에 실패했어요. 다시 눌러 주세요.' };
+  let loginErr = came && came.error ? why[came.error] || '로그인하지 못했어요. (' + came.error + ')' : '';
 
-  A.onAuthStateChanged(auth, user => {
+  const onUser = user => {
+    if (entering) return;                                       // 구글에서 받은 확인서로 로그인하는 중
     off();
-    if (!user) { gate('signin'); return; }
-    gate('checking');
+    if (!user) { gate('signin'); if (loginErr) gate('error', loginErr); return; }
+    loginErr = ''; gate('checking');
     const q = F.query(F.collection(db, 'applications'), F.orderBy('createdAt', 'desc'));
     let first = true;
     stop.push(F.onSnapshot(q, snap => {
@@ -474,6 +528,10 @@ async function start() {
       else { gate('signin'); gate('error', '신청 현황을 불러오지 못했어요. 새로고침해 주세요. (' + (e.code || e.message) + ')'); }
     }));
     stop.push(F.onSnapshot(stRef, s => { COUNTS = s.exists() ? (s.data().counts || {}) : {}; render(); }, () => {}));
+  };
+  A.onAuthStateChanged(auth, onUser);
+  if (entering) A.signInWithCredential(auth, A.GoogleAuthProvider.credential(came.idToken)).then(() => { entering = false; onUser(auth.currentUser); }, e => {
+    entering = false; loginErr = '로그인하지 못했어요. 다시 눌러 주세요. (' + (e.code || e.message) + ')'; onUser(auth.currentUser);
   });
 
   /* 강좌 설정(config.js)을 서버 규칙이 보는 문서에 맞춰 둔다: 정원·마감이 바뀌면 관리자 페이지를 한 번 열면 반영 */

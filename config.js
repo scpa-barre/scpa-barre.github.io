@@ -21,6 +21,8 @@ window.MB = {
   ],
   // Firebase 웹 앱 설정 (공개돼도 되는 값이에요. 누가 무엇을 읽고 쓸 수 있는지는 Firestore 보안 규칙이 정해요)
   firebase: { apiKey: 'AIzaSyA1TR9u4ALDuk564qipnwYQ0JRYDA5xjzA', authDomain: 'scpa-barre.firebaseapp.com', projectId: 'scpa-barre', appId: '1:803556046040:web:f8a24679cf8a33e065d3ad' },
+  // 관리자 페이지 구글 로그인에 쓰는 웹 클라이언트 ID (공개돼도 되는 값)
+  googleClientId: '803556046040-c51d1ho8rqp6laqvft66k0kmhon8f408.apps.googleusercontent.com',
   // 신청이 저장된 뒤 뒤에서 한 번 더 보내는 곳: 구글 시트 사본 + 신청 알림 메일
   mirror: 'https://script.google.com/macros/s/AKfycbyaIBPP3IMp_bdaQaPQZ3pesV5pjGcYjBkC1aihr2eZvBDQYO_768S2wajeTfj-1c4/exec',
 };
