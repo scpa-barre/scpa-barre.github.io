@@ -72,7 +72,9 @@ a{color:inherit}
 .btn.fill{background:var(--bone);border-color:var(--bone);color:var(--blue)}
 .btn:disabled{opacity:.6;cursor:default}
 .spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
-.upd{margin-top:14px;color:var(--soft)}
+.updrow{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.upd{color:var(--soft)}
+.outbtn{border:0;background:none;color:var(--soft);padding:16px 0 16px 16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 /* ── 신청자 목록 (흰 바탕) ── */
 .list{padding:22px 24px 40px;--line:rgba(24,56,216,.45);--soft:rgba(24,56,216,.86)}
@@ -125,6 +127,45 @@ a{color:inherit}
 .cut.ask>span:first-child{color:var(--err);font-weight:500}
 .fix{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+/* ── 전체 문자 보내기 ── */
+#sms{display:flex;flex-direction:column}
+.msg{flex:1;padding-top:14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.mback{display:flex;align-items:center;justify-content:flex-start;width:44px;height:44px;margin-left:-4px;border:0;background:none;cursor:pointer}
+.mrule{height:1px;background:var(--line)}
+.mdisp{margin-top:26px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:60px;line-height:.92;letter-spacing:-.015em;white-space:nowrap}
+.mtitle{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:19px;line-height:1.35}
+.mdesc{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
+.mfield{margin-top:24px}
+.mfield label{display:block;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500}
+.mfield textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font:16px/1.55 'Noto Sans KR',sans-serif;color:inherit;resize:none;-webkit-appearance:none;appearance:none}
+.mfield textarea::placeholder{color:rgba(24,56,216,.45)}
+.mfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.mtools{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mtools button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.mhint{margin-top:10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;color:var(--soft);text-wrap:pretty}
+.mhint b{font-weight:700;color:var(--blue)}
+.bubble{margin-top:10px;padding:12px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.ghost{color:rgba(24,56,216,.55);font-size:14px}
+.msg .bar{margin-top:26px}
+.mrow{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pick{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -11px;border:0;background:none;cursor:pointer}
+.pick i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--blue);color:var(--bone)}
+.pick[aria-pressed="true"] i{background:var(--blue)}
+.who{flex:1;margin-left:11px}
+.who b{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;font-size:13px;line-height:1.4;color:var(--soft);white-space:nowrap}
+.mrow.off .who{opacity:.45}
+.go1{flex:none;display:flex;align-items:center;justify-content:center;height:36px;min-width:64px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
+.go1.done{gap:5px;background:var(--blue);border-color:var(--blue);color:var(--bone)}
+.go1[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.offtag{flex:none;color:var(--soft)}
+.mreset{display:block;margin:16px 0 0 auto;padding:10px 0;border:0;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.mfoot{position:sticky;bottom:0;z-index:2;padding:26px 24px 20px;background:linear-gradient(to top,var(--bone) 80%,rgba(244,241,234,0))}
+.mcta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:1px solid var(--blue);border-radius:999px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.mcta span{overflow:hidden;text-overflow:ellipsis}
+.mcta[aria-disabled="true"]{background:none;border-color:rgba(24,56,216,.4);color:rgba(24,56,216,.6);pointer-events:none}
+.mnote{margin-top:10px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:var(--soft)}
 .live{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:currentColor;vertical-align:1px}
 </style>
 </head>
@@ -148,10 +189,10 @@ a{color:inherit}
     <dl class="classes" id="classes" hidden></dl>
     <p class="fix" id="fix" hidden><span>신청 폼에 보이는 남은 자리 수가 이 목록과 달라요.</span><button type="button" id="fixbtn">맞추기</button></p>
     <div class="acts">
-      <a class="btn fill" href="../" target="_blank" rel="noopener">신청 폼 열기 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
-      <button class="btn" id="out" type="button">로그아웃</button>
+      <button class="btn fill" id="sms-open" type="button" disabled>전체 문자 보내기</button>
+      <a class="btn" href="../" target="_blank" rel="noopener">신청 폼 열기 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
     </div>
-    <p class="mono upd" id="upd">Loading…</p>
+    <div class="updrow"><p class="mono upd" id="upd">Loading…</p><button class="mono outbtn" id="out" type="button">Log out</button></div>
   </section>
 
   <!-- ───────── 신청자 목록 ───────── -->
@@ -165,6 +206,32 @@ a{color:inherit}
     <ol class="rows" id="rows"></ol>
     <p class="empty" id="empty" hidden></p>
   </section>
+</main>
+
+<!-- ───────── 전체 문자 보내기 ───────── -->
+<main class="app" id="sms" hidden>
+  <section class="list msg" aria-labelledby="m-title">
+    <div class="mhead">
+      <button class="mback" id="m-back" type="button" aria-label="신청 현황으로 돌아가기"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="mono">Message</span>
+    </div>
+    <div class="mrule"></div>
+    <p class="mdisp" aria-hidden="true">To everyone</p>
+    <h1 class="mtitle" id="m-title">전체 문자 보내기</h1>
+    <p class="mdesc">내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.</p>
+    <div class="mfield">
+      <label for="m-text">문자 내용</label>
+      <textarea id="m-text" rows="5" placeholder="예: !회원님!, 내일 수업에서 뵙겠습니다."></textarea>
+      <div class="mtools"><button type="button" id="m-token">!회원님! 넣기</button><span class="mono" id="m-len"></span></div>
+      <p class="mhint"><b>!회원님!</b> 이라고 쓴 자리에는 ‘홍길동님’처럼 받는 사람 이름이 들어가요.</p>
+    </div>
+    <div class="bar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
+    <p class="bubble" id="m-preview"></p>
+    <div class="bar"><h2 class="mono">Recipients</h2><span class="mono" id="m-count"></span></div>
+    <ol class="rows" id="m-rows"></ol>
+    <button class="mreset" id="m-reset" type="button" hidden>보냄 표시 모두 지우기</button>
+  </section>
+  <div class="mfoot"><a class="mcta" id="m-next" role="button" aria-disabled="true"><span></span></a><p class="mnote" id="m-note"></p></div>
 </main>
 
 <!-- 로그인 전 · 관리자가 아닐 때 -->
@@ -195,12 +262,12 @@ function fmtAt(ms) { const p = {}; KST.formatToParts(new Date(ms)).forEach(x => 
 function fit() { document.documentElement.style.setProperty('--fit', Math.min(1.35, Math.max(1, innerWidth / 620)).toFixed(3)); }
 fit(); addEventListener('resize', fit);
 
-let ROWS = null, COUNTS = null, openId = null, askId = null, busyId = null, fixT = 0;
+let ROWS = null, COUNTS = null, openId = null, askId = null, busyId = null, fixT = 0, VIEW = 'app';
 
 /* ---------- 화면 ---------- */
-function show(app) { $('#app').hidden = !app; $('#gate').hidden = app; document.body.classList.toggle('gate', !app); }
+function show(app) { $('#app').hidden = !app || VIEW !== 'app'; $('#sms').hidden = !app || VIEW !== 'sms'; $('#gate').hidden = app; document.body.classList.toggle('gate', !app); }
 function gate(state, info) {
-  show(false);
+  VIEW = 'app'; show(false);
   const go = $('#go'), who = $('#g-who'), err = $('#g-err');
   err.hidden = true; who.hidden = true; go.hidden = false; go.disabled = false;
   if (state === 'checking') { $('#g-title').textContent = '관리자 전용 페이지예요'; $('#g-text').textContent = '확인하는 중이에요…'; go.hidden = true; }
@@ -241,7 +308,9 @@ function render() {
   if (!offNow()) $('#fix').hidden = true;
   else fixT = setTimeout(() => { $('#fix').hidden = !offNow(); }, 2500);   // 새 신청이 들어오는 순간의 잠깐 차이는 넘어가요
   $('#upd').innerHTML = '<i class="live"></i>Live · ' + fmtAt(Date.now()).slice(6);
+  $('#sms-open').disabled = !ROWS.length;
   paint();
+  if (VIEW === 'sms') paintSms();
 }
 function paint() {
   const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
@@ -288,6 +357,66 @@ function paint() {
 }
 $('#q').addEventListener('input', () => { if (ROWS) paint(); });
 head();
+
+/* ---------- 전체 문자 보내기 ----------
+   웹페이지가 문자를 직접 보낼 수는 없어서, 받는 사람·내용이 채워진 문자 앱 창을 한 명씩 열어 준다(전송은 문자 앱에서).
+   내용 안의 !회원님! 은 받는 사람마다 "이름님"으로 바뀐다. 쓰던 내용과 보냄 표시는 이 기기에만 잠깐 적어 둔다(신청번호만, 연락처는 저장 안 함). */
+const TOKEN = '!회원님!';
+const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+const M = { text: '', sent: new Set(), skip: new Set() };
+try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
+const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
+const fill = r => M.text.split(TOKEN).join(r.name.trim() + '님');
+const smsHref = r => 'sms:' + r.phone.replace(/\D/g, '') + '?&body=' + encodeURIComponent(fill(r));
+const bytes = t => { let n = 0; for (const ch of t) n += ch.codePointAt(0) > 127 ? 2 : 1; return n; };     // 통신사 기준(한글 2byte)
+function link(a, r, ok) {                                       // 문자 앱을 여는 링크. 누르면 '보냄'으로 표시
+  a.setAttribute('aria-disabled', String(!ok));
+  if (!ok) { a.removeAttribute('href'); a.onclick = null; return; }
+  a.href = demo ? '#' : smsHref(r);
+  a.onclick = e => { if (demo) e.preventDefault(); setTimeout(() => { M.sent.add(r.no); keep(); paintSms(); }, demo ? 0 : 700); };
+}
+function paintSms() {
+  if (!ROWS) return;
+  const all = ROWS.slice().reverse();                           // 신청한 순서대로
+  const on = all.filter(r => !M.skip.has(r.no)), todo = on.filter(r => !M.sent.has(r.no)), has = M.text.trim().length > 0;
+  const longest = on.reduce((m, r) => Math.max(m, bytes(fill(r))), 0);
+  $('#m-len').textContent = !has || !on.length ? '' : longest <= 90 ? 'SMS · ' + longest + ' / 90 byte' : 'LMS · ' + longest + ' byte';
+  const pv = todo[0] || on[0], pre = $('#m-preview');
+  $('#m-who').textContent = has && pv ? 'To ' + pv.name : '';
+  pre.textContent = has && pv ? fill(pv) : '문자 내용을 쓰면 받는 사람에게 어떻게 보이는지 여기에 나와요.';
+  pre.classList.toggle('ghost', !(has && pv));
+  $('#m-count').textContent = (on.length - todo.length) + ' / ' + on.length + ' sent';
+  const list = $('#m-rows'); list.textContent = '';
+  all.forEach(r => {
+    const off = M.skip.has(r.no), done = M.sent.has(r.no), li = el('li', 'mrow' + (off ? ' off' : ''));
+    const pick = el('button', 'pick'); pick.type = 'button'; pick.setAttribute('aria-pressed', String(!off)); pick.setAttribute('aria-label', r.name + ' 받는 사람에 포함'); pick.innerHTML = CHECK;
+    pick.addEventListener('click', () => { if (off) M.skip.delete(r.no); else M.skip.add(r.no); keep(); paintSms(); });
+    const who = el('span', 'who'); who.append(el('b', null, r.name), el('span', null, r.phone));
+    li.append(pick, who);
+    if (off) li.append(el('span', 'mono offtag', 'Skip'));
+    else if (done) {
+      const b = el('button', 'go1 done', '보냄'); b.type = 'button'; b.setAttribute('aria-label', r.name + ' 보냄 표시 지우기');
+      b.addEventListener('click', () => { M.sent.delete(r.no); keep(); paintSms(); }); li.append(b);
+    } else { const a = el('a', 'go1', '보내기'); a.setAttribute('role', 'button'); link(a, r, has); li.append(a); }
+    list.append(li);
+  });
+  $('#m-reset').hidden = !on.some(r => M.sent.has(r.no));
+  const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note');
+  if (!on.length) { link(next, null, false); label.textContent = '받는 사람을 골라 주세요'; note.textContent = ''; }
+  else if (!has) { link(next, null, false); label.textContent = '문자 내용을 먼저 써 주세요'; note.textContent = ''; }
+  else if (!todo.length) { link(next, null, false); label.textContent = on.length + '명 모두 보냈어요'; note.textContent = '다시 보내려면 이름 옆의 ‘보냄’을 눌러 되돌려 주세요.'; }
+  else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요 · ' + (on.length - todo.length) + ' / ' + on.length + '명'; }
+}
+function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = M.text; paintSms(); } }
+$('#sms-open').addEventListener('click', () => view('sms'));
+$('#m-back').addEventListener('click', () => view('app'));
+$('#m-text').addEventListener('input', e => { M.text = e.target.value; keep(); paintSms(); });
+$('#m-token').addEventListener('click', () => {
+  const t = $('#m-text'), a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
+  t.value = t.value.slice(0, a) + TOKEN + t.value.slice(b); t.focus(); t.setSelectionRange(a + TOKEN.length, a + TOKEN.length);
+  M.text = t.value; keep(); paintSms();
+});
+$('#m-reset').addEventListener('click', () => { M.sent.clear(); keep(); paintSms(); });
 
 /* ---------- 데이터 ---------- */
 let cancel = () => {};
