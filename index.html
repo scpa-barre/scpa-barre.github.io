@@ -231,6 +231,9 @@ button,input,textarea{font:inherit;color:inherit}
   .box input:checked+.sq svg{opacity:1}.box input:checked+.sq path{stroke-dasharray:24;animation:tickDraw .35s ease-out both}
   .agree{margin-top:14px;padding:12px 8px 12px 14px;border:1px solid var(--line);transition:box-shadow .2s,border-color .2s}
   .agree.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .agree.warn{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}   /* 읽지 않고 동의하려 했을 때 */
+  .agree.warn .more{color:var(--err)}
+  .mustread{margin-top:10px;text-align:center}
   .agree .hd{display:flex;align-items:center;gap:6px}
   .agree .box{flex:1}
   .must{font-size:15px;font-weight:700;line-height:1.4;text-wrap:balance}
@@ -254,8 +257,6 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="note rise" style="animation-delay:.14s">
       <label class="lbl" for="note">운동할 때 주의할 부위 <small>(선택)</small></label>
       <textarea id="note" rows="2" maxlength="300" placeholder="예: 허리 통증, 무릎 수술 이력"></textarea>
-      <label class="box" style="margin-top:8px"><input type="checkbox" id="health"><span class="sq" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="font-size:13px">[선택] 위 건강 정보 수집·이용 동의</span></label>
-      <p class="need" id="needHealth" hidden>주의할 부위를 적으셨다면 건강 정보 동의가 필요해요.</p>
     </div>
     <div class="agree rise" id="agreeBox" style="animation-delay:.18s">
       <div class="hd">
@@ -264,7 +265,8 @@ button,input,textarea{font:inherit;color:inherit}
       </div>
       <dl class="terms" id="terms" hidden>
         <dt>받는 곳</dt><dd data-c="host"></dd>
-        <dt>수집 항목</dt><dd>이름, 연락처, 이메일(선택)</dd>
+        <dt>수집 항목</dt><dd>이름, 연락처, 이메일(선택), 주의할 부위(선택)</dd>
+        <dt>건강 정보</dt><dd>‘운동할 때 주의할 부위’에 기재한 내용이 있다면 해당 건강 정보를 함께 제공함에 동의해요</dd>
         <dt>이용 목적</dt><dd>신청 확인, 수업 안내</dd>
         <dt>보유 기간</dt><dd data-c="retention"></dd>
         <dt>미동의 시</dt><dd>신청할 수 없어요</dd>
@@ -272,6 +274,7 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div class="foot">
       <button class="cta" id="submit" type="button" disabled>신청 완료하기</button>
+      <p class="need mustread" id="needRead" role="alert" hidden>필수 항목을 반드시 읽고 동의해주세요</p>
     </div>
   </section>
 
@@ -488,7 +491,7 @@ function api(fn, arg) {
 
 const $ = s => document.querySelector(s);
 const S = { screen: 's-intro', cls: null, auto: false, level: null, status: null, busy: false, phoneTouched: false, emailTouched: false };
-const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note'), health: $('#health'), agree: $('#agree') };
+const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note'), agree: $('#agree') };
 const ARROW = ' <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ---------- 화면 이동 ---------- */
@@ -651,23 +654,29 @@ $('#next2').addEventListener('click', () => {
 
 /* ---------- 3 확인 및 동의 ---------- */
 function check3() {
-  const needH = el.note.value.trim() !== '' && !el.health.checked;
-  $('#needHealth').hidden = !needH;
   $('#agreeBox').classList.toggle('on', el.agree.checked);
-  if (!S.busy) $('#submit').disabled = !(el.agree.checked && !needH);
+  if (!S.busy) $('#submit').disabled = !el.agree.checked;
 }
-[el.note, el.health, el.agree].forEach(n => n.addEventListener(n === el.note ? 'input' : 'change', check3));
-$('#more').addEventListener('click', e => {
-  const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';
+el.agree.addEventListener('change', check3);
+/* 필수 동의는 내용을 펼쳐서 읽은 뒤에만 체크할 수 있다. 읽지 않고 누르면 버튼 아래에 빨간 안내가 뜨고, 펼치면 사라진다 */
+const warnRead = on => { $('#needRead').hidden = !on; $('#agreeBox').classList.toggle('warn', on); };
+const showTerms = open => {
+  const b = $('#more');
   b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? '동의 내용 접기' : '동의 내용 보기');
   $('#terms').hidden = !open;
+};
+el.agree.addEventListener('click', e => { if (!S.read) { e.preventDefault(); warnRead(true); } });
+$('#more').addEventListener('click', e => {
+  const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+  showTerms(open);
+  if (open) { S.read = true; warnRead(false); }
 });
 $('#submit').addEventListener('click', () => {
   if (S.busy) return;
   S.busy = true;
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>신청하는 중…';
   const data = { name: el.name.value.trim(), phone: el.phone.value, email: el.email.value.trim(), classId: S.cls, level: S.level,
-                 note: el.note.value.trim(), healthAgree: el.health.checked, agree: el.agree.checked, website: $('#website').value };
+                 note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '', agree: el.agree.checked, website: $('#website').value };
   api('submit', data).then(res => {
     if (res && res.ok) {
       if (FB && !data.website) mirror(data);
@@ -689,10 +698,11 @@ $('#submit').addEventListener('click', () => {
 /* ---------- 완료 ---------- */
 $('#home').addEventListener('click', () => {
   ['name', 'phone', 'email', 'note'].forEach(k => { el[k].value = ''; });
-  el.health.checked = el.agree.checked = false;
+  el.agree.checked = false;
   document.querySelectorAll('#s2 input').forEach(i => { i.checked = false; });
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
-  Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false, emailTouched: false });
+  Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false, emailTouched: false, read: false });
+  showTerms(false); warnRead(false);
   check1(); paintClasses(); check2(); check3();
   refresh().catch(() => {});
   go('s-intro', true);
