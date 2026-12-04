@@ -60,7 +60,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205a"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261205c"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -74,7 +74,7 @@ button,input,textarea{font:inherit;color:inherit}
   .lock .mens{animation:rise .8s .15s cubic-bezier(.2,.7,.2,1) both}
   .lock .barre{animation:wipe .8s .4s cubic-bezier(.6,0,.2,1) both}
   @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
-  dd.lines{min-width:0}dd.lines span{display:block;white-space:nowrap}dd.lines.wrap span{white-space:normal}   /* 여러 줄 값(주소) */
+  .lines{min-width:0;text-wrap:wrap}.lines>span{display:block;white-space:nowrap}.lines.wrap>span{white-space:normal}   /* 줄을 정해 둔 값(주소, 수업 이름·일시): 한 줄은 끝까지 채워 쓰고 중간에 끊지 않는다 */
   .intro:empty{display:none}
   .intro{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
   .info{margin-top:30px;border-top:1px solid var(--line)}
@@ -206,6 +206,10 @@ button,input,textarea{font:inherit;color:inherit}
         <label class="chip"><input type="radio" name="level" value="꾸준히 해요">꾸준히 해요</label>
       </div>
     </fieldset>
+    <div class="note rise" style="animation-delay:.24s">
+      <label class="lbl" for="note">운동할 때 주의할 부위 <small>(선택)</small></label>
+      <textarea id="note" rows="2" maxlength="300" placeholder="예: 허리 통증, 무릎 수술 이력"></textarea>
+    </div>
     <div class="foot">
       <button class="cta" id="next2" type="button" disabled>다음 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
@@ -218,6 +222,7 @@ button,input,textarea{font:inherit;color:inherit}
   .link{border:0;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
   .sum .ln{display:flex;gap:14px;align-items:baseline;font-size:16px;line-height:1.4}
   .sum .ln .mono{flex:none;width:44px}
+  .sum .ln .lines{flex:1}
   .note{margin-top:20px}
   .note textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font-size:16px;line-height:1.5;resize:none;transition:box-shadow .2s,border-color .2s}
   .note textarea::placeholder{color:rgba(24,56,216,.5)}
@@ -229,7 +234,8 @@ button,input,textarea{font:inherit;color:inherit}
   .sq svg{opacity:0}
   .box input:checked+.sq{background:var(--ink)}
   .box input:checked+.sq svg{opacity:1}.box input:checked+.sq path{stroke-dasharray:24;animation:tickDraw .35s ease-out both}
-  .agree{margin-top:14px;padding:12px 8px 12px 14px;border:1px solid var(--line);transition:box-shadow .2s,border-color .2s}
+  .agree{margin-top:14px;padding:12px 8px 12px 14px;border:1px solid var(--line);transition:box-shadow .2s,border-color .2s;scroll-margin:16px 0 132px}
+  .agree[hidden]{display:none}
   .agree.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
   .agree.warn{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}   /* 읽지 않고 동의하려 했을 때 */
   .agree.warn .more{color:var(--err)}
@@ -254,10 +260,6 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="ln"><span class="mono">Name</span><span id="sumWho"></span></div>
       <div class="ln"><span class="mono">Class</span><span id="sumCls"></span></div>
     </div>
-    <div class="note rise" style="animation-delay:.14s">
-      <label class="lbl" for="note">운동할 때 주의할 부위 <small>(선택)</small></label>
-      <textarea id="note" rows="2" maxlength="300" placeholder="예: 허리 통증, 무릎 수술 이력"></textarea>
-    </div>
     <div class="agree rise" id="agreeBox" style="animation-delay:.18s">
       <div class="hd">
         <label class="box"><input type="checkbox" id="agree"><span class="sq" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="must">[필수] 개인정보 수집·이용 동의</span></label>
@@ -266,11 +268,18 @@ button,input,textarea{font:inherit;color:inherit}
       <dl class="terms" id="terms" hidden>
         <dt>수집 주체</dt><dd data-c="host"></dd>
         <dt>수집 항목</dt><dd>성명, 연락처, 이메일(선택), 운동 시 주의할 부위(선택)</dd>
-        <dt>건강 정보</dt><dd>‘운동할 때 주의할 부위’ 항목을 기재한 경우, 해당 건강 정보(민감정보)의 수집·이용에 함께 동의합니다.</dd>
+        <dt>건강 정보</dt><dd>‘운동할 때 주의할 부위’ 항목을 기재한 경우, 해당 건강 정보(민감정보)의 수집·이용에 함께 동의한다.</dd>
         <dt>이용 목적</dt><dd>수강 신청 확인 및 수업 안내</dd>
         <dt>보유 기간</dt><dd data-c="retention"></dd>
-        <dt>동의 거부</dt><dd>동의를 거부할 권리가 있으며, 거부 시 수강 신청이 제한됩니다.</dd>
+        <dt>동의 거부</dt><dd>동의를 거부할 권리가 있으며, 거부 시 수강 신청이 제한된다.</dd>
       </dl>
+    </div>
+    <div class="agree rise" id="agreeBox2" style="animation-delay:.22s">
+      <div class="hd">
+        <label class="box"><input type="checkbox" id="agree2"><span class="sq" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="must">[필수] 운영에 관한 동의</span></label>
+        <button class="more" id="more2" type="button" aria-expanded="false" aria-controls="terms2" aria-label="동의 내용 보기"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <dl class="terms" id="terms2" hidden></dl>
     </div>
     <div class="foot">
       <button class="cta" id="submit" type="button" disabled>신청 완료하기</button>
@@ -295,6 +304,7 @@ button,input,textarea{font:inherit;color:inherit}
   .ticket .lockup{margin-top:calc(var(--lw)*.2)}
   .ticket dl{margin-top:22px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:baseline;font-size:15px;line-height:1.4}
   .ticket dd{text-wrap:balance;word-break:keep-all}
+  .ticket dd.lines,.row dd.lines{text-wrap:wrap}
   .perf{height:0;margin:0 16px;border-top:2px dashed rgba(24,56,216,.45)}
   .notch{position:absolute;bottom:59px;width:22px;height:22px;border-radius:50%;background:var(--blue)}
   .notch.l{left:-11px}.notch.r{right:-11px}
@@ -491,7 +501,7 @@ function api(fn, arg) {
 
 const $ = s => document.querySelector(s);
 const S = { screen: 's-intro', cls: null, auto: false, level: null, status: null, busy: false, phoneTouched: false, emailTouched: false };
-const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note'), agree: $('#agree') };
+const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note') };
 const ARROW = ' <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ---------- 화면 이동 ---------- */
@@ -523,8 +533,12 @@ const stick = (sel, badge) => document.querySelectorAll(sel).forEach(n => {     
   n.querySelector('i').textContent = badge && badge[1] || '';
 });
 /* \n으로 나눈 줄은 중간에 끊기지 않게 한다. 자리가 모자라면 글자를 조금 줄이고, 그래도 안 되면 원래 크기로 두고 줄바꿈을 허용한다 */
+function setLines(n, lines) {                                  // 줄을 정해서 쓰기 (각 줄은 fitLines가 한 줄에 맞춘다)
+  n.classList.add('lines'); n.textContent = '';
+  lines.filter(Boolean).forEach(t => { const ln = document.createElement('span'); ln.textContent = t; n.append(ln); });
+}
 function fitLines() {
-  document.querySelectorAll('.screen.on dd.lines').forEach(dd => {
+  document.querySelectorAll('.screen.on .lines').forEach(dd => {
     dd.classList.remove('wrap'); dd.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(dd).fontSize); const min = fs * .78;
     while (dd.scrollWidth > dd.clientWidth + 1 && fs - .5 >= min) { fs -= .5; dd.style.fontSize = fs + 'px'; }
@@ -648,40 +662,50 @@ function check2() { $('#next2').disabled = !(S.cls && S.level); }
 $('#next2').addEventListener('click', () => {
   const k = S.status.classes.find(x => x.id === S.cls);
   $('#sumWho').textContent = el.name.value.trim() + ' · ' + el.phone.value;
-  $('#sumCls').textContent = k.name + ' · ' + k.when;
+  setLines($('#sumCls'), [k.name, k.when]);                     // 수업 이름 / 일시를 한 줄씩
   go('s3');
 });
 
 /* ---------- 3 확인 및 동의 ---------- */
+/* 필수 동의는 칸마다 내용을 펼쳐서 읽은 뒤에만 체크할 수 있다. 읽지 않고 누르면 버튼 아래에 빨간 안내가 뜨고, 그 칸을 펼치면 사라진다.
+   모든 필수 동의에 체크해야 신청할 수 있다 */
+(function () {                                                // [필수] 운영에 관한 동의: 내용은 config.js의 info.operation
+  const rows = (Array.isArray(INFO.operation) ? INFO.operation : []).filter(r => r && r[0] && r[1]), dl = $('#terms2');
+  rows.forEach(r => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; dl.append(dt, dd); });
+  $('#agreeBox2').hidden = !rows.length;
+})();
+const AGREES = [...document.querySelectorAll('#s3 .agree')].filter(b => !b.hidden)
+  .map(b => ({ box: b, chk: b.querySelector('input'), more: b.querySelector('.more'), terms: b.querySelector('.terms'), read: false }));
+const agreed = () => AGREES.every(a => a.chk.checked);
 function check3() {
-  $('#agreeBox').classList.toggle('on', el.agree.checked);
-  if (!S.busy) $('#submit').disabled = !el.agree.checked;
+  AGREES.forEach(a => a.box.classList.toggle('on', a.chk.checked));
+  if (!S.busy) $('#submit').disabled = !agreed();
 }
-el.agree.addEventListener('change', check3);
-/* 필수 동의는 내용을 펼쳐서 읽은 뒤에만 체크할 수 있다. 읽지 않고 누르면 버튼 아래에 빨간 안내가 뜨고, 펼치면 사라진다 */
-const warnRead = on => { $('#needRead').hidden = !on; $('#agreeBox').classList.toggle('warn', on); };
-const showTerms = open => {
-  const b = $('#more');
-  b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? '동의 내용 접기' : '동의 내용 보기');
-  $('#terms').hidden = !open;
+const warnRead = () => { $('#needRead').hidden = !AGREES.some(a => a.box.classList.contains('warn')); };
+const showTerms = (a, open) => {
+  a.more.setAttribute('aria-expanded', String(open)); a.more.setAttribute('aria-label', open ? '동의 내용 접기' : '동의 내용 보기');
+  a.terms.hidden = !open;
 };
-el.agree.addEventListener('click', e => { if (!S.read) { e.preventDefault(); warnRead(true); } });
-$('#more').addEventListener('click', e => {
-  const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
-  showTerms(open);
-  if (open) { S.read = true; warnRead(false); }
+AGREES.forEach(a => {
+  a.chk.addEventListener('change', check3);
+  a.chk.addEventListener('click', e => { if (!a.read) { e.preventDefault(); a.box.classList.add('warn'); warnRead(); } });
+  a.more.addEventListener('click', () => {
+    const open = a.more.getAttribute('aria-expanded') !== 'true';
+    showTerms(a, open);
+    if (open) { a.read = true; a.box.classList.remove('warn'); warnRead(); a.box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  });
 });
 $('#submit').addEventListener('click', () => {
   if (S.busy) return;
   S.busy = true;
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>신청하는 중…';
   const data = { name: el.name.value.trim(), phone: el.phone.value, email: el.email.value.trim(), classId: S.cls, level: S.level,
-                 note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '', agree: el.agree.checked, website: $('#website').value };
+                 note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '', agree: agreed(), website: $('#website').value };
   api('submit', data).then(res => {
     if (res && res.ok) {
       if (FB && !data.website) mirror(data);
       $('#tName').textContent = res.name || data.name;
-      $('#tCls').textContent = res.className + ' · ' + res.when;
+      setLines($('#tCls'), [res.className, res.when]);
       stick('#s-done [data-stk]', res.badge || (Array.isArray(INFO.badge) ? INFO.badge : null));
       $('#tNo').textContent = res.no;
       go('s-done');
@@ -698,11 +722,10 @@ $('#submit').addEventListener('click', () => {
 /* ---------- 완료 ---------- */
 $('#home').addEventListener('click', () => {
   ['name', 'phone', 'email', 'note'].forEach(k => { el[k].value = ''; });
-  el.agree.checked = false;
   document.querySelectorAll('#s2 input').forEach(i => { i.checked = false; });
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
-  Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false, emailTouched: false, read: false });
-  showTerms(false); warnRead(false);
+  Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false, emailTouched: false });
+  AGREES.forEach(a => { a.chk.checked = false; a.read = false; a.box.classList.remove('warn'); showTerms(a, false); }); warnRead();
   check1(); paintClasses(); check2(); check3();
   refresh().catch(() => {});
   go('s-intro', true);

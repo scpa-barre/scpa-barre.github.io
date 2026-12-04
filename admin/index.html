@@ -157,6 +157,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .cut span{color:var(--soft)}
 .cut.ask{flex-direction:column;align-items:stretch;gap:8px}
 .cut.ask>span:first-child{color:var(--err);font-weight:500}
+.purged{margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
 /* ── 전체 문자 보내기 ── */
@@ -265,6 +266,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="top:34px"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
     </div>
     <div class="tabs" id="tabs" role="group" aria-label="수업별로 보기" hidden></div>
+    <p class="purged" id="purged" role="status" hidden></p>
     <div class="bar"><h2 class="mono" id="h-list">Applicants</h2><span class="mono" id="shown"></span></div>
     <ol class="rows" id="rows"></ol>
     <p class="empty" id="empty" hidden></p>
@@ -312,7 +314,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
       <div class="mrule"></div>
       <p class="mdisp" aria-hidden="true">Your classes</p>
       <h1 class="mtitle" id="s-title">수업 설정</h1>
-      <p class="mdesc">수업을 추가하거나 이름·날짜·시간·정원을 바꿀 수 있어요. 저장하면 신청 페이지에 바로 반영돼요. 신청 받기를 끄면 그 수업은 신청 페이지에서 보이지 않아요.</p>
+      <p class="mdesc">수업을 추가하거나 이름·날짜·시간·정원을 바꿀 수 있어요. 저장하면 신청 페이지에 바로 반영돼요. 신청 받기를 끄면 그 수업은 신청 페이지에서 보이지 않아요. 신청 정보는 강의일로부터 3개월이 지나면 이 페이지를 열 때 자동으로 삭제돼요.</p>
     </div>
     <div class="mcol">
       <ol class="cards" id="s-cards"></ol>
@@ -334,7 +336,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <p class="err" id="g-err" role="alert" hidden></p>
 </main>
 
-<script src="../config.js?v=20261205a"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="../config.js?v=20261205c"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
 /* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
    (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
@@ -386,6 +388,16 @@ function sched(c) {
            when: day + (both ? ' ' + c.start + '–' + c.end : c.start ? ' ' + c.start : ''), badge: [md, WDE[w]],
            ends: Date.UTC(+m[1], +m[2] - 1, +m[3], +last.slice(0, 2) - 9, +last.slice(3)) };
 }
+/* 신청 정보 보유 기간: 강의일로부터 3개월 (신청 폼 동의서의 '보유 기간'과 같아야 해요).
+   관리자가 이 페이지를 열면 기간이 지난 신청을 찾아 지운다. 서버에 저장된 수업 날짜(수업 설정에서 저장한 값)로만 판단한다 */
+const KEEP_MONTHS = 3;
+const expiry = c => { const t = c && c.date ? sched(c).ends : 0; if (!t) return 0; const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + KEEP_MONTHS); return d.getTime(); };
+const overdue = (rows, cfg) => {
+  if (!rows || !cfg || cfg.v !== 2) return [];
+  const raw = Object.assign({}, cfg.off, cfg.classes), now = Date.now();
+  return rows.filter(r => { const e = expiry(raw[r.classId]); return e > 0 && e < now; });
+};
+let purge = () => {};                                           // 로그인하면 실제 삭제로 바뀜
 /* 수업 목록: 신청 받는 수업(classes) + 꺼 둔 수업(off). 서버에 아직 없으면 config.js의 처음 값 */
 function allClasses() {
   const seed = MB.classes || [], now = Date.now();
@@ -503,7 +515,7 @@ function paint() {
   if (!rows.length) { empty.append(el('span', 'disp', q ? 'No match' : 'Not yet'), document.createTextNode(q ? '찾는 신청자가 없어요. 이름이나 번호를 다시 확인해 주세요.' : '아직 신청자가 없어요. 신청이 들어오면 여기에 바로 보여요.')); }
 }
 $('#q').addEventListener('input', () => { if (ROWS) paint(); });
-setInterval(() => { if (ROWS && VIEW === 'app' && !busyId) render(); }, 60000);   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
+setInterval(() => { if (ROWS && VIEW === 'app' && !busyId) render(); purge(); }, 60000);   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
 head();
 
 /* ---------- 연락처에 저장 ----------
@@ -645,6 +657,8 @@ $('#s-save').addEventListener('click', async () => {
   if (bad >= 0) { paintSet(); $('#s-save').disabled = false; $('#s-note').textContent = '빨간 글씨로 표시된 수업을 확인해 주세요.'; $('#s-cards').children[bad].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const data = { v: 2, classes: {}, off: {}, closed: !!(CFG && CFG.closed), deadline: CFG && CFG.deadline != null ? CFG.deadline : null };
   D.forEach(k => { (k.open ? data.classes : data.off)[k.id] = { name: k.name.trim(), date: k.date, start: k.start, end: k.end, capacity: Number(k.capacity), when: sched(k).when }; });
+  const gone = overdue(ROWS, data).length;                      // 이 날짜로 저장하면 보유 기간(3개월)이 지난 것으로 처리될 신청자
+  if (gone && !confirm('강의일로부터 ' + KEEP_MONTHS + '개월이 지난 수업이 있어요.\n저장하면 그 수업 신청자 ' + gone + '명의 정보가 바로 삭제돼요. 저장할까요?')) return;
   const b = $('#s-save'); b.disabled = true; b.firstElementChild.textContent = '저장하는 중…';
   try { await saveConfig(data); DIRTY = false; draft(); paintSet(); $('#s-note').textContent = '저장했어요. 신청 페이지에 바로 반영돼요.'; }
   catch (e) { b.disabled = false; $('#s-note').textContent = '저장하지 못했어요. 잠시 후 다시 눌러 주세요.'; }
@@ -732,14 +746,14 @@ async function start() {
     stop.push(F.onSnapshot(q, snap => {
       ROWS = snap.docs.map(d => { const x = d.data(); return { id: d.id, no: fmtNo(x.seq), at: x.createdAt ? fmtAt(x.createdAt.toMillis()) : '', ms: x.createdAt ? x.createdAt.toMillis() : 0, ok: x.confirmed === true, okAt: x.confirmed === true && x.confirmedAt ? fmtAt(x.confirmedAt.toMillis()) : '', name: x.name || '', phone: x.phone || '', email: x.email || '', classId: x.classId, cls: x.className || '', level: x.level || '', note: x.note || '' }; });
       if (first) { first = false; show(true); sync().catch(() => {}); }
-      render();
+      render(); purge();
     }, e => {
       off();
       if (e.code === 'permission-denied') gate('denied', user.email || '');
       else { gate('signin'); gate('error', '신청 현황을 불러오지 못했어요. 새로고침해 주세요. (' + (e.code || e.message) + ')'); }
     }));
-    stop.push(F.onSnapshot(stRef, s => { COUNTS = s.exists() ? (s.data().counts || {}) : {}; render(); }, () => {}));
-    stop.push(F.onSnapshot(cfgRef, s => { CFG = s.exists() ? s.data() : null; render(); }, () => {}));
+    stop.push(F.onSnapshot(stRef, s => { COUNTS = s.exists() ? (s.data().counts || {}) : {}; render(); purge(); }, () => {}));
+    stop.push(F.onSnapshot(cfgRef, s => { CFG = s.exists() ? s.data() : null; render(); purge(); }, () => {}));
   };
   saveConfig = data => F.setDoc(cfgRef, data);
   A.onAuthStateChanged(auth, onUser);
@@ -762,6 +776,24 @@ async function start() {
     Object.keys(old).forEach(id => { if (!classes[id]) classes[id] = { name: String(old[id].name || ''), date: '', start: '', end: '', capacity: Number(old[id].capacity) || 0, when: old[id].when || '' }; });
     await F.setDoc(cfgRef, { v: 2, classes: classes, off: {}, closed: !!(cur && cur.closed), deadline: cur && cur.deadline != null ? cur.deadline : deadline() });
   }
+  let purging = false, purged = 0;
+  purge = async () => {                                         // 보유 기간이 지난 신청 정보 자동 삭제
+    const old = overdue(ROWS, CFG);
+    if (purging || !COUNTS || !old.length) return;               // 인원 수까지 받은 뒤에 (같이 맞춰서 줄인다)
+    purging = true;
+    try {
+      for (let i = 0; i < old.length; i += 400) {
+        const b = F.writeBatch(db), by = {}, dec = {};
+        old.slice(i, i + 400).forEach(r => { b.delete(F.doc(db, 'applications', r.id)); by[r.classId] = (by[r.classId] || 0) + 1; });
+        Object.keys(by).forEach(id => { const n = Math.min(by[id], COUNTS && COUNTS[id] || 0); if (n > 0) dec['counts.' + id] = F.increment(-n); });
+        if (Object.keys(dec).length) b.update(stRef, dec);
+        await b.commit();
+        purged += Math.min(400, old.length - i);
+      }
+    } catch (e) {}
+    purging = false;
+    if (purged) { const p = $('#purged'); p.textContent = '보유 기간(강의일로부터 ' + KEEP_MONTHS + '개월)이 지난 신청 정보 ' + purged + '건을 삭제했어요.'; p.hidden = false; }
+  };
   confirmApp = async (r, ok) => {                              // 확정 ↔ 확정 대기
     if (busyId) return;
     busyId = r.id; paint();
