@@ -797,7 +797,7 @@ function showTicket(t, found) {                                 // found: 예약
   $('#tAcc').textContent = [acc.bank, num].filter(Boolean).join(' ') + (acc.holder ? ' (' + acc.holder + ')' : ''); $('#tAccC').hidden = !num;
   $('#tAcc').addEventListener('click', () => {
     const done = () => toast('계좌번호를 복사했어요.');
-    const old = () => { const ta = document.createElement('textarea'); ta.value = num; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했어요. 길게 눌러 복사해 주세요.'); } ta.remove(); };
+    const old = () => { const ta = document.createElement('textarea'); ta.value = num; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); if (ok) done(); else toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, old); else old();
   });
 })();
