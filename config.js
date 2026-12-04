@@ -27,6 +27,9 @@ window.MB = {
   classes: [
     { id: 'A', name: '원데이 클래스', date: '2026-12-13', start: '11:00', end: '11:50', capacity: 10 },
   ],
+  // 예약 조회(첫 화면 오른쪽 위 MY BOOKING 버튼). false면 버튼 대신 ONE-DAY CLASS 글자가 보여요
+  lookup: true,
+
   // Firebase 웹 앱 설정 (공개돼도 되는 값이에요. 누가 무엇을 읽고 쓸 수 있는지는 Firestore 보안 규칙이 정해요)
   firebase: { apiKey: 'AIzaSyA1TR9u4ALDuk564qipnwYQ0JRYDA5xjzA', authDomain: 'scpa-barre.firebaseapp.com', projectId: 'scpa-barre', appId: '1:803556046040:web:f8a24679cf8a33e065d3ad' },
   // 관리자 페이지 구글 로그인에 쓰는 웹 클라이언트 ID (공개돼도 되는 값)

@@ -2,6 +2,7 @@ rules_version = '2';
 // MEN'S BARRE 신청 — Firestore 보안 규칙
 // · 누구나: 강좌 설정과 신청 인원 수 읽기, 규칙에 맞는 "신청 한 건" 쓰기
 // · 관리자(아래 이메일로 구글 로그인): 신청자 목록 읽기·취소, 설정 수정
+// · 누구나: 연락처와 이름을 정확히 알 때 그 사람의 예약 한 건(접수 번호·수업) 읽기
 // · 그 밖의 읽기·쓰기는 모두 거절 (신청자 정보는 관리자만 읽을 수 있음)
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -93,6 +94,25 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
       allow update: if docId == 'status' && canCount();
+    }
+
+    // 예약 조회용 문서. 문서 이름 = "연락처_이름" → 연락처와 이름을 둘 다 정확히 아는 사람만 읽을 수 있음 (목록 보기는 관리자만)
+    // 내용은 접수 번호와 수업뿐. 같은 연락처·이름의 신청 문서가 있을 때 그 내용 그대로만 만들 수 있음
+    function canTicket(id) {
+      let t = request.resource.data;
+      let a = get(appDoc(t.phone)).data;
+      return t.keys().hasOnly(['phone', 'name', 'seq', 'classId', 'className'])
+        && t.keys().hasAll(['phone', 'name', 'seq', 'classId', 'className'])
+        && id == t.phone + '_' + t.name
+        && a.name == t.name
+        && a.seq == t.seq
+        && a.classId == t.classId
+        && a.className == t.className;
+    }
+    match /tickets/{id} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || canTicket(id);
     }
   }
 }

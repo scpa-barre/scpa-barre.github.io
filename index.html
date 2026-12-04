@@ -41,6 +41,9 @@ button,input,textarea{font:inherit;color:inherit}
 .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 .mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;line-height:1;white-space:nowrap}
 .head{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.mybook{position:relative;height:30px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mybook::before{content:'';position:absolute;inset:-8px -6px}   /* 누르는 범위는 넉넉하게 */
+.mybook:active{background:rgba(244,241,234,.14)}
 .head .org{display:block;height:20px;width:auto}                    /* 첫 화면 왼쪽 위: 협회 로고(심벌 + SCPA) */
 .rule{height:1px;background:var(--line);transform-origin:left;animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
 /* 포스터의 타이포 락업 */
@@ -60,7 +63,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205j"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261205k"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -83,7 +86,7 @@ button,input,textarea{font:inherit;color:inherit}
   .seat{flex:none;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}   /* 수업 고르는 칸의 남은 자리 */
   </style>
   <section class="screen blue on" id="s-intro" aria-labelledby="h-intro">
-    <div class="head"><img class="org" src="scpa.png" width="498" height="107" alt="SCPA"><span class="mono">ONE-DAY CLASS</span></div>
+    <div class="head"><img class="org" src="scpa.png" width="498" height="107" alt="SCPA"><span class="mono" id="tagline">ONE-DAY CLASS</span><button class="mono mybook" id="find-open" type="button" hidden>My booking</button></div>
     <div class="rule"></div>
     <div class="lock">
       <span class="stk" data-stk aria-hidden="true" hidden><b></b><i></i></span>
@@ -314,8 +317,30 @@ button,input,textarea{font:inherit;color:inherit}
   .after small{display:block;font-size:13px;color:var(--soft);text-wrap:balance}
   .home{align-self:center;margin-top:18px;height:44px;padding:0 24px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;cursor:pointer;white-space:nowrap}
   </style>
+  <section class="screen light" id="s-find" aria-labelledby="h-find">
+    <div class="top"><button class="back" type="button" data-back="s-intro" aria-label="이전 화면"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mono">Booking</span></div>
+    <div class="bar" aria-hidden="true"><b data-from="0%" data-to="100%"></b></div>
+    <p class="mono step rise">Check</p>
+    <p class="disp rise" aria-hidden="true">My booking</p>
+    <h2 class="h2 rise" id="h-find" tabindex="-1">예약 조회</h2>
+    <p class="lead rise">신청할 때 적은 이름과 연락처를 입력해 주세요.</p>
+    <div class="fields rise" style="animation-delay:.12s">
+      <div class="field" id="f-qname">
+        <label for="qname">이름</label>
+        <div class="inp"><input id="qname" type="text" autocomplete="name" placeholder="홍길동" maxlength="30"><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      </div>
+      <div class="field" id="f-qphone">
+        <label for="qphone">연락처</label>
+        <div class="inp"><input id="qphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" enterkeyhint="search"><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="cta" id="find-go" type="button" disabled>조회하기</button>
+      <p class="need mustread" id="findMsg" role="alert" hidden></p>
+    </div>
+  </section>
   <section class="screen blue" id="s-done" aria-labelledby="h-done">
-    <div class="head"><span class="mono">THE LAB</span><span class="mono">Enrolled</span></div>
+    <div class="head"><span class="mono">THE LAB</span><span class="mono" id="doneTag">Enrolled</span></div>
     <div class="rule"></div>
     <h2 class="doneT rise" id="h-done" tabindex="-1">신청이 완료됐어요</h2>
     <div class="printer">
@@ -388,8 +413,9 @@ function norm(map) {                                          // { A: {…} } �
 let FIRST = null;
 try { const d = JSON.parse(localStorage.getItem('mb-classes') || 'null'); if (d && Array.isArray(d.classes)) FIRST = d.classes; } catch (e) {}
 if (!FIRST) FIRST = SEED.map(c => Object.assign({}, c, { capacity: Number(c.capacity) || 0 }));
+let EVERY = [];                                               // 꺼 둔 수업까지 포함한 전체 수업(예약 조회용)
 function applyConfig(f) {
-  CLS = norm(f && f.classes); STOP = !!(f && f.closed);
+  CLS = norm(f && f.classes); STOP = !!(f && f.closed); EVERY = CLS.concat(norm(f && f.off));
   try { localStorage.setItem('mb-classes', JSON.stringify({ classes: CLS })); } catch (e) {}
 }
 function classes() {                                          // 지금 신청 페이지에 보여 줄 수업: 끝난 수업은 빼고, 날짜순
@@ -445,7 +471,7 @@ async function fbSubmit(d) {
         currentDocument: { updateTime: live.updateTime } },
     ];
     const r = await fetch(API + ':commit' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: writes }) });
-    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when, badge: cls.badge }; }
+    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; saveTicket(d, seq, cls.name); return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when, badge: cls.badge }; }
     const e = ((await r.json().catch(() => ({}))).error || {}).status || '';
     if (e === 'FAILED_PRECONDITION' || e === 'ABORTED') continue;   // 그 사이 다른 신청이 들어옴 → 새 숫자로 다시
     if (e === 'ALREADY_EXISTS' || e === 'PERMISSION_DENIED') {      // 서버 규칙이 거절: 그 사이 다른 신청이 들어왔거나, 정원이 찼거나, 같은 연락처가 이미 있음
@@ -460,6 +486,24 @@ async function fbSubmit(d) {
     break;
   }
   return { ok: false, message: '신청하지 못했어요. 잠시 후 다시 눌러 주세요.' };
+}
+/* 예약 조회용 문서(tickets): 문서 이름이 "연락처_이름"이라 둘 다 정확히 아는 사람만 읽을 수 있고, 목록으로는 볼 수 없다.
+   담는 내용은 접수 번호와 수업뿐. 신청이 저장된 뒤 뒤에서 따로 만든다(실패해도 신청에는 영향이 없고, 관리자 페이지가 열릴 때 빠진 것을 채운다) */
+const ticketUrl = (phone, name) => API + '/tickets/' + encodeURIComponent(phone + '_' + name) + KEY;
+function saveTicket(d, seq, className) {
+  try {
+    fetch(API + '/tickets' + KEY + '&documentId=' + encodeURIComponent(d.phone + '_' + d.name), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { phone: val(d.phone), name: val(d.name), seq: val(seq), classId: val(d.classId), className: val(className) } }) }).catch(() => {});
+  } catch (e) {}
+}
+async function fbFind(name, phone) {                            // 이름·연락처가 일치하는 예약 한 건
+  const tries = name.replace(/\s+/g, '') === name ? [name] : [name, name.replace(/\s+/g, '')];
+  for (const n of tries) {
+    const r = await fetch(ticketUrl(phone, n));
+    if (r.ok) return { ok: true, t: decMap((await r.json()).fields) };
+    if (r.status !== 404) return { ok: false, code: 'off' };
+  }
+  return { ok: false, code: 'none' };
 }
 /* 저장이 끝난 뒤, 구글 시트 사본과 알림 메일은 뒤에서 따로 보내요 (신청자는 기다리지 않아요) */
 function mirror(d) {
@@ -704,11 +748,7 @@ $('#submit').addEventListener('click', () => {
   api('submit', data).then(res => {
     if (res && res.ok) {
       if (FB && !data.website) mirror(data);
-      $('#tName').textContent = res.name || data.name;
-      setLines($('#tCls'), [res.className, res.when]);
-      stick('#s-done [data-stk]', res.badge || (Array.isArray(INFO.badge) ? INFO.badge : null));
-      $('#tNo').textContent = res.no;
-      go('s-done');
+      showTicket({ name: res.name || data.name, className: res.className, when: res.when, badge: res.badge, no: res.no }, false);
       return;
     }
     toast((res && res.message) || '신청하지 못했어요. 잠시 후 다시 눌러 주세요.');
@@ -717,6 +757,46 @@ $('#submit').addEventListener('click', () => {
     if (res && res.code === 'closed') { refresh().catch(() => {}); go('s-intro', true); }
   }).catch(() => toast('연결이 불안정해요. 잠시 후 다시 눌러 주세요.'))
     .finally(() => { S.busy = false; btn.textContent = '신청 완료하기'; check3(); });
+});
+
+/* ---------- 완료 · 예약 조회 ---------- */
+function showTicket(t, found) {                                 // found: 예약 조회로 연 경우
+  $('#tName').textContent = t.name;
+  setLines($('#tCls'), [t.className, t.when]);
+  stick('#s-done [data-stk]', t.badge || (found ? null : Array.isArray(INFO.badge) ? INFO.badge : null));
+  $('#tNo').textContent = t.no;
+  $('#h-done').textContent = found ? '예약 내역이에요' : '신청이 완료됐어요';
+  $('#doneTag').textContent = found ? 'Booking' : 'Enrolled';
+  go('s-done');
+}
+const q = { name: $('#qname'), phone: $('#qphone') };
+const qOk = () => q.name.value.trim().length >= 2 && /^01\d-\d{3,4}-\d{4}$/.test(q.phone.value);
+function checkFind() {
+  $('#f-qname').classList.toggle('ok', q.name.value.trim().length >= 2);
+  $('#f-qphone').classList.toggle('ok', /^01\d-\d{3,4}-\d{4}$/.test(q.phone.value));
+  $('#findMsg').hidden = true;
+  if (!S.finding) $('#find-go').disabled = !qOk();
+}
+q.name.addEventListener('input', checkFind);
+q.phone.addEventListener('input', () => { q.phone.value = fmtPhone(q.phone.value); checkFind(); });
+q.phone.addEventListener('keydown', e => { if (e.key === 'Enter' && qOk()) $('#find-go').click(); });
+if (FB && MB.lookup) { $('#tagline').hidden = true; $('#find-open').hidden = false; }
+$('#find-open').addEventListener('click', () => { q.name.value = q.phone.value = ''; checkFind(); go('s-find'); });
+$('#find-go').addEventListener('click', () => {
+  if (S.finding || !qOk()) return;
+  S.finding = true;
+  const btn = $('#find-go'), name = q.name.value.trim(), phone = q.phone.value, msg = $('#findMsg');
+  btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>조회하는 중…';
+  fbFind(name, phone).then(r => {
+    if (r.ok) {
+      const k = EVERY.find(c => c.id === r.t.classId), w = k ? sched(k) : null;
+      showTicket({ name: r.t.name || name, className: (k && k.name) || r.t.className || '', when: w ? w.when : '', badge: w ? w.badge : null, no: fmtNo(r.t.seq) }, true);
+      return;
+    }
+    msg.textContent = r.code === 'none' ? '일치하는 예약이 없어요. 이름과 연락처를 다시 확인해 주세요.' : '지금은 조회할 수 없어요. 잠시 후 다시 눌러 주세요.';
+    msg.hidden = false;
+  }).catch(() => { msg.textContent = '연결이 불안정해요. 잠시 후 다시 눌러 주세요.'; msg.hidden = false; })
+    .finally(() => { S.finding = false; btn.textContent = '조회하기'; btn.disabled = !qOk(); });
 });
 
 /* ---------- 완료 ---------- */
