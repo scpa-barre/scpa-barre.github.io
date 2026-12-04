@@ -75,13 +75,10 @@ button,input,textarea{font:inherit;color:inherit}
   .lock .mens{animation:rise .8s .15s cubic-bezier(.2,.7,.2,1) both}
   .lock .barre{animation:wipe .8s .4s cubic-bezier(.6,0,.2,1) both}
   @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
-  .kor{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
-  .ko{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:15px;line-height:1.4}
   .intro:empty{display:none}
   .intro{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
-  .info{margin-top:20px;border-top:1px solid var(--line)}
-  .row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1px solid var(--line)}
-  #s-intro .foot{padding-top:22px}                       /* 줄이 다섯 개여도 한 화면에 들어오게 */
+  .info{margin-top:30px;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
   .row dd{text-align:right;font-size:17px;line-height:1.3;text-wrap:balance;word-break:keep-all}
   .seat{flex:none;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}   /* 수업 고르는 칸의 남은 자리 */
   </style>
@@ -92,16 +89,13 @@ button,input,textarea{font:inherit;color:inherit}
       <span class="stk" data-stk aria-hidden="true" hidden><b></b><i></i></span>
       <h1 id="h-intro" tabindex="-1"><span class="mens">Men’s</span> <span class="barre">BARRE</span></h1>
     </div>
-    <div class="kor rise" style="animation-delay:.5s">
-      <p class="ko"><span data-c="title">MEN’S BARRE</span> 원데이 클래스 신청</p>
-    </div>
     <p class="intro rise" data-c="intro" style="animation-delay:.55s"></p>
     <dl class="info rise" style="animation-delay:.6s">
+      <div class="row" data-row="instructor"><dt class="mono">Instructor</dt><dd data-c="instructor">…</dd></div>
       <div class="row" data-row="period"><dt class="mono">Date</dt><dd data-c="period">…</dd></div>
       <div class="row" data-row="schedule"><dt class="mono">Time</dt><dd data-c="schedule">…</dd></div>
       <div class="row" data-row="place"><dt class="mono">Place</dt><dd data-c="place">…</dd></div>
       <div class="row" data-row="fee"><dt class="mono">Fee</dt><dd data-c="fee">…</dd></div>
-      <div class="row" data-row="instructor"><dt class="mono">Instructor</dt><dd data-c="instructor">…</dd></div>
     </dl>
     <div class="foot">
       <button class="cta" id="start" type="button">신청 시작하기</button>
