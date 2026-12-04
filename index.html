@@ -131,6 +131,11 @@ button,input,textarea{font:inherit;color:inherit}
   .inp input::placeholder{color:rgba(24,56,216,.42)}
   .inp input:focus{outline:none;box-shadow:0 2px 0 var(--ink)}
   .field.bad input{border-bottom-color:var(--err);box-shadow:0 2px 0 var(--err)}
+  /* 브라우저 자동 완성으로 채워진 칸: 노란색(사파리)·하늘색(크롬) 바탕 대신 화면 색 그대로 둔다 */
+  .inp input:-webkit-autofill,.note textarea:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);-webkit-box-shadow:inset 0 0 0 100px var(--bg);box-shadow:inset 0 0 0 100px var(--bg);transition:background-color 99999s 0s,box-shadow .2s}
+  .inp input:-webkit-autofill::placeholder{-webkit-text-fill-color:rgba(24,56,216,.42)}
+  .inp input:-webkit-autofill:focus{-webkit-box-shadow:0 2px 0 var(--ink),inset 0 0 0 100px var(--bg);box-shadow:0 2px 0 var(--ink),inset 0 0 0 100px var(--bg)}
+  .field.bad input:-webkit-autofill{-webkit-box-shadow:0 2px 0 var(--err),inset 0 0 0 100px var(--bg);box-shadow:0 2px 0 var(--err),inset 0 0 0 100px var(--bg)}
   .tick{position:absolute;right:2px;top:17px;opacity:0;transition:opacity .2s}
   .field.ok .tick{opacity:1}.field.ok .tick path{stroke-dasharray:24;animation:tickDraw .45s ease-out both}
   @keyframes tickDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
