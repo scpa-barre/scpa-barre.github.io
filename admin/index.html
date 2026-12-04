@@ -35,8 +35,10 @@ a{color:inherit}
 .app,.deny{zoom:var(--fit,1)}
 .app{max-width:none;min-height:calc(100dvh / var(--fit,1))}
 .deny{max-width:560px;margin:0 auto;min-height:calc(100dvh / var(--fit,1))}
-body.gate{background:var(--blue)}
-body.wide{background:linear-gradient(90deg,var(--blue) 50%,var(--bone) 50%)}
+/* 화면 바탕색 = 홈 화면 앱·Safari에서 맨 위 상태 표시줄 띠의 색. 현황·로그인 화면은 파랑, 문자 화면은 밝은 색 */
+body{background:var(--blue)}
+body.sms{background:var(--bone)}
+body.wide{background:var(--blue) linear-gradient(90deg,var(--blue) 50%,var(--bone) 50%)}
 body.wide.gate{background:var(--blue)}
 body.wide.sms{background:var(--bone)}
 body.wide .app{max-width:1120px;margin:0 auto}
