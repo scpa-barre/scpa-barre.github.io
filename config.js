@@ -1,11 +1,11 @@
-/* MEN'S BARRE — 강좌 정보와 연결 설정
-   강좌 정보는 여기만 고치면 신청 폼과 관리자 페이지에 같이 반영돼요.
-   (정원·마감은 관리자 페이지를 한 번 열어야 서버 규칙에도 반영돼요. 구글 시트 사본 쪽 Code.gs의 CONFIG도 같이 맞춰 주세요.) */
+/* MEN'S BARRE — 강좌 기본 정보와 연결 설정
+   · 장소·금액·안내 문구 같은 기본 정보는 여기(info)를 고치면 신청 폼과 관리자 페이지에 같이 반영돼요.
+   · 수업(이름·날짜·시간·정원)은 관리자 페이지의 '수업 설정'에서 바꿔요. 아래 classes는 맨 처음 한 번만 쓰이는 값이에요. */
 window.MB = {
   info: {
     title: 'MEN’S BARRE',
     intro: '[강좌 소개 한두 문장 — 수업 방식, 대상, 효과]',
-    badge: ['12.13', 'SUN'],                    // 동그란 스티커 두 줄 (날짜, 요일)
+    badge: ['12.13', 'SUN'],                    // (예비) 수업에 날짜가 없을 때만 쓰는 값들
     period: '12.13 (일)',
     schedule: '11:00 – 11:50 · 50분',
     place: 'THE LAB',
@@ -15,9 +15,9 @@ window.MB = {
     retention: '강좌 종료 후 [기간] 이내 파기',   // 개인정보 보유 기간
     deadline: '',                               // 신청 마감. 예: '2026-12-12 18:00' (비우면 정원이 찰 때까지)
   },
-  // capacity는 정원(숫자) — 꼭 실제 정원으로 바꿔 주세요
+  // 맨 처음 값. 그 뒤로는 관리자 페이지의 '수업 설정'에서 바꾼 내용이 쓰여요
   classes: [
-    { id: 'A', name: '원데이 클래스', when: '12.13 (일) 11:00–11:50', capacity: 10 },
+    { id: 'A', name: '원데이 클래스', date: '2026-12-13', start: '11:00', end: '11:50', capacity: 10 },
   ],
   // Firebase 웹 앱 설정 (공개돼도 되는 값이에요. 누가 무엇을 읽고 쓸 수 있는지는 Firestore 보안 규칙이 정해요)
   firebase: { apiKey: 'AIzaSyA1TR9u4ALDuk564qipnwYQ0JRYDA5xjzA', authDomain: 'scpa-barre.firebaseapp.com', projectId: 'scpa-barre', appId: '1:803556046040:web:f8a24679cf8a33e065d3ad' },

@@ -80,6 +80,9 @@ button,input,textarea{font:inherit;color:inherit}
   .info{margin-top:22px;border-top:1px solid var(--line)}
   .row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
   .row dd{text-align:right;font-size:17px;line-height:1.3;text-wrap:balance}
+  .row.cl{align-items:center}
+  .row.cl dd small{display:block;margin-top:2px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.4;color:var(--soft)}
+  .row.cl.out dd{opacity:.55}
   .seat{display:inline-flex;align-items:center;gap:7px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
   .seat i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.8s ease-in-out infinite}
   .seat.out{opacity:.6}.seat.out i{display:none}
@@ -98,6 +101,7 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <p class="intro rise" data-c="intro" style="animation-delay:.55s"></p>
     <dl class="info rise" style="animation-delay:.6s">
+      <div id="clsRows" hidden></div>
       <div class="row" data-row="period"><dt class="mono">Date</dt><dd data-c="period">…</dd></div>
       <div class="row" data-row="schedule"><dt class="mono">Time</dt><dd data-c="schedule">…</dd></div>
       <div class="row" data-row="place"><dt class="mono">Place</dt><dd data-c="place">…</dd></div>
@@ -347,22 +351,55 @@ button,input,textarea{font:inherit;color:inherit}
 
 <script>
 {
-/* 강좌 정보와 연결 설정은 config.js에 있어요 (window.MB). 화면은 그 값으로 바로 그리고, 남은 자리만 Firestore에서 확인해요. */
+/* 강좌 기본 정보와 연결 설정은 config.js에 있어요 (window.MB).
+   수업 목록(이름·날짜·시간·정원)은 관리자 페이지의 '수업 설정'에서 정하고 Firestore에서 받아와요.
+   첫 화면은 지난번에 받아 둔 목록(없으면 config.js의 처음 값)으로 바로 그리고, 곧바로 최신 값으로 바꿔요. */
 const MB = window.MB || { info: {}, classes: [] };
 const FB = MB.firebase && MB.firebase.projectId && MB.firebase.apiKey ? MB.firebase : null;
 const demo = !FB;                                             // 연결 설정이 없으면 미리보기(저장 안 됨)
 const copy = o => JSON.parse(JSON.stringify(o));
-const BOOT = { config: copy(MB.info || {}), classes: copy(MB.classes || []) };
+const INFO = copy(MB.info || {}), SEED = copy(MB.classes || []);
 const fmtNo = n => 'BR-' + String(n).padStart(4, '0');
 function isClosed() {                                         // 마감 일시(한국 시간) 지났는지
   const m = String(MB.info.deadline || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
   if (!m) return false;
   return Date.now() > Date.UTC(+m[1], +m[2] - 1, +m[3], (m[4] ? +m[4] : 23) - 9, m[5] ? +m[5] : 59);
 }
+/* 수업의 날짜·시간(2026-12-13, 11:00, 11:50) → 화면에 쓰는 글자들 */
+const WD = '일월화수목금토', WDE = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const mins = t => +t.slice(0, 2) * 60 + +t.slice(3);
+function sched(c) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.date || '');
+  if (!m) return { day: '', time: '', when: c.when || '', badge: null, ends: 0 };
+  const w = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay(), md = +m[2] + '.' + m[3], day = md + ' (' + WD[w] + ')';
+  const both = c.start && c.end, len = both ? mins(c.end) - mins(c.start) : 0, last = c.end || c.start || '23:59';
+  return { day: day, time: both ? c.start + ' – ' + c.end + (len > 0 ? ' · ' + len + '분' : '') : c.start || '',
+           when: day + (both ? ' ' + c.start + '–' + c.end : c.start ? ' ' + c.start : ''), badge: [md, WDE[w]],
+           ends: Date.UTC(+m[1], +m[2] - 1, +m[3], +last.slice(0, 2) - 9, +last.slice(3)) };      // 수업이 끝나는 때(한국 시간)
+}
 let live = { counts: {}, seq: 0, updateTime: null, known: false };   // Firestore의 신청 인원 수
+let CLS = null, STOP = false;                                 // 서버에서 받은 수업 목록(아직이면 null) · 전체 신청 중지
+function norm(map) {                                          // { A: {…} } → [{ id: 'A', … }]. 빠진 값은 config.js의 처음 값으로 채움
+  return Object.keys(map || {}).map(id => {
+    const c = map[id] || {}, d = SEED.find(x => x.id === id) || {};
+    return { id: id, name: String(c.name || d.name || ''), date: c.date || d.date || '', start: c.start || d.start || '', end: c.end || d.end || '', when: c.when || d.when || '', capacity: Number(c.capacity) || 0 };
+  });
+}
+let FIRST = null;
+try { const d = JSON.parse(localStorage.getItem('mb-classes') || 'null'); if (d && Array.isArray(d.classes)) FIRST = d.classes; } catch (e) {}
+if (!FIRST) FIRST = SEED.map(c => Object.assign({}, c, { capacity: Number(c.capacity) || 0 }));
+function applyConfig(f) {
+  CLS = norm(f && f.classes); STOP = !!(f && f.closed);
+  try { localStorage.setItem('mb-classes', JSON.stringify({ classes: CLS })); } catch (e) {}
+}
+function classes() {                                          // 지금 신청 페이지에 보여 줄 수업: 끝난 수업은 빼고, 날짜순
+  const now = Date.now();
+  return (CLS || FIRST).map(c => { const t = sched(c); return Object.assign({}, c, t, { when: t.when || c.when || '', left: Math.max(0, c.capacity - (live.counts[c.id] || 0)) }); })
+    .filter(c => !c.ends || c.ends > now)
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start) || a.name.localeCompare(b.name));
+}
 function buildStatus() {
-  return { config: BOOT.config, pending: !live.known, closed: isClosed(),
-           classes: BOOT.classes.map(c => Object.assign({}, c, { left: Math.max(0, c.capacity - (live.counts[c.id] || 0)) })) };
+  return { config: INFO, pending: !live.known, closed: isClosed() || STOP, classes: classes() };
 }
 
 /* ---------- Firestore (REST: 첫 화면을 가볍게) ---------- */
@@ -370,23 +407,32 @@ const DOCS = FB && 'projects/' + FB.projectId + '/databases/(default)/documents'
 const API = FB && 'https://firestore.googleapis.com/v1/' + DOCS;
 const KEY = FB && '?key=' + encodeURIComponent(FB.apiKey);
 const val = v => typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v == null ? '' : v) };
-async function fbStatus() {
-  const r = await fetch(API + '/public/status' + KEY, { cache: 'no-store' });
+const dec = v => v == null ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue
+  : 'mapValue' in v ? decMap(v.mapValue.fields) : 'arrayValue' in v ? (v.arrayValue.values || []).map(dec) : 'timestampValue' in v ? v.timestampValue : null;
+const decMap = f => { const o = {}; Object.keys(f || {}).forEach(k => { o[k] = dec(f[k]); }); return o; };
+async function fbStatus() {                                    // 수업 설정과 신청 인원 수를 한 번에 받아 온다
+  const r = await fetch(API + ':batchGet' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documents: [DOCS + '/public/config', DOCS + '/public/status'] }) });
   if (!r.ok) throw new Error('status ' + r.status);
-  const d = await r.json(), f = d.fields || {}, counts = {};
-  Object.entries(((f.counts || {}).mapValue || {}).fields || {}).forEach(([k, v]) => { counts[k] = Number(v.integerValue || 0); });
-  live = { counts: counts, seq: Number((f.seq || {}).integerValue || 0), updateTime: d.updateTime, known: true };
+  (await r.json()).forEach(x => {
+    const d = x.found; if (!d) return;
+    const f = decMap(d.fields);
+    if (/\/public\/config$/.test(d.name)) applyConfig(f);
+    else live = { counts: f.counts || {}, seq: f.seq || 0, updateTime: d.updateTime, known: true };
+  });
   return buildStatus();
 }
 async function fbSubmit(d) {
-  const cls = BOOT.classes.find(c => c.id === d.classId);
-  if (!cls) return { ok: false, code: 'invalid', message: '입력 내용을 다시 확인해 주세요.' };
-  if (d.website) return { ok: true, no: '-', name: d.name, className: cls.name, when: cls.when };   // 자동 등록 봇 걸러내기(숨은 칸): 저장하지 않음
+  let cls = classes().find(c => c.id === d.classId);
+  const gone = () => ({ ok: false, code: 'full', message: '선택하신 수업은 지금 신청할 수 없어요. 다시 골라 주세요.', status: buildStatus() });
+  if (!cls) return gone();
+  if (d.website) return { ok: true, no: '-', name: d.name, className: cls.name, when: cls.when, badge: cls.badge };   // 자동 등록 봇 걸러내기(숨은 칸): 저장하지 않음
   const id = d.phone;                                          // 문서 이름 = 연락처(010-1234-5678) → 같은 연락처는 한 번만
   for (let turn = 0; turn < 6; turn++) {
-    const st = await fbStatus();                               // 방금 기준 인원 수로 다시 확인
+    const st = await fbStatus();                               // 방금 기준 수업 설정·인원 수로 다시 확인
     if (st.closed) return { ok: false, code: 'closed', message: '모집 기간이 끝났어요.' };
-    if (st.classes.find(c => c.id === d.classId).left <= 0) return { ok: false, code: 'full', message: cls.name + ' 정원이 방금 찼어요.', status: st };
+    cls = st.classes.find(c => c.id === d.classId);
+    if (!cls) return gone();                                    // 그 사이 수업이 닫히거나 없어짐
+    if (cls.left <= 0) return { ok: false, code: 'full', message: cls.name + ' 정원이 방금 찼어요.', status: st };
     const base = live.seq, seq = base + 1, cnt = (live.counts[d.classId] || 0) + 1;
     const writes = [
       { update: { name: DOCS + '/applications/' + id, fields: { name: val(d.name), phone: val(d.phone), email: val(d.email), classId: val(d.classId), className: val(cls.name),
@@ -399,13 +445,15 @@ async function fbSubmit(d) {
         currentDocument: { updateTime: live.updateTime } },
     ];
     const r = await fetch(API + ':commit' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: writes }) });
-    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when }; }
+    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when, badge: cls.badge }; }
     const e = ((await r.json().catch(() => ({}))).error || {}).status || '';
     if (e === 'FAILED_PRECONDITION' || e === 'ABORTED') continue;   // 그 사이 다른 신청이 들어옴 → 새 숫자로 다시
     if (e === 'ALREADY_EXISTS' || e === 'PERMISSION_DENIED') {      // 서버 규칙이 거절: 그 사이 다른 신청이 들어왔거나, 정원이 찼거나, 같은 연락처가 이미 있음
       const st2 = await fbStatus().catch(() => null);
       if (!st2) break;
-      if (st2.classes.find(c => c.id === d.classId).left <= 0) return { ok: false, code: 'full', message: cls.name + ' 정원이 방금 찼어요.', status: st2 };
+      const now2 = st2.classes.find(c => c.id === d.classId);
+      if (!now2) return gone();
+      if (now2.left <= 0) return { ok: false, code: 'full', message: cls.name + ' 정원이 방금 찼어요.', status: st2 };
       if (live.seq !== base) continue;                               // 누가 먼저 들어온 것 → 새 숫자로 다시
       return { ok: false, code: 'dup', message: '이 연락처로 이미 신청하셨어요.' };
     }
@@ -425,24 +473,26 @@ function goLive() {
   const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
   Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-firestore.js')]).then(([a, f]) => {
     const db = f.getFirestore(a.initializeApp(FB));
+    const show = () => { if (!S.busy && S.screen !== 's-done') renderStatus(buildStatus()); };
     f.onSnapshot(f.doc(db, 'public', 'status'), snap => {
       if (!snap.exists()) return;
       const d = snap.data();
       liveOn = true;
       live.counts = d.counts || {}; live.seq = d.seq || 0; live.known = true;
-      if (!S.busy && S.screen !== 's-done') renderStatus(buildStatus());
+      show();
     }, () => { liveOn = false; });
+    f.onSnapshot(f.doc(db, 'public', 'config'), snap => { if (snap.exists()) { applyConfig(snap.data()); show(); } }, () => {});   // 관리자가 수업을 바꾸면 바로 반영
   }).catch(() => {});
 }
 
 /* ---------- 미리보기(연결 설정이 없을 때) ---------- */
 let demoNo = 0;
-function demoStatus() { if (!live.known) { BOOT.classes.forEach(c => { live.counts[c.id] = Math.min(3, c.capacity); }); live.known = true; } return buildStatus(); }
+function demoStatus() { if (!live.known) { FIRST.forEach(c => { live.counts[c.id] = Math.min(3, c.capacity); }); live.known = true; } return buildStatus(); }
 function demoSubmit(d) {
-  const c = BOOT.classes.find(x => x.id === d.classId);
-  if (!c || (live.counts[c.id] || 0) >= c.capacity) return { ok: false, code: 'full', message: (c ? c.name : '선택한 수업') + ' 정원이 방금 찼어요.', status: buildStatus() };
+  const c = classes().find(x => x.id === d.classId);
+  if (!c || c.left <= 0) return { ok: false, code: 'full', message: (c ? c.name : '선택한 수업') + ' 정원이 방금 찼어요.', status: buildStatus() };
   live.counts[c.id] = (live.counts[c.id] || 0) + 1; demoNo++;
-  return { ok: true, no: fmtNo(demoNo), name: d.name, className: c.name, when: c.when };
+  return { ok: true, no: fmtNo(demoNo), name: d.name, className: c.name, when: c.when, badge: c.badge };
 }
 function api(fn, arg) {
   if (FB) return fn === 'getStatus' ? fbStatus() : fbSubmit(arg);
@@ -450,7 +500,7 @@ function api(fn, arg) {
 }
 
 const $ = s => document.querySelector(s);
-const S = { screen: 's-intro', cls: null, level: null, status: null, busy: false, phoneTouched: false, emailTouched: false };
+const S = { screen: 's-intro', cls: null, auto: false, level: null, status: null, busy: false, phoneTouched: false, emailTouched: false };
 const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note'), health: $('#health'), agree: $('#agree') };
 const ARROW = ' <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -476,27 +526,41 @@ function toast(msg) {
 }
 
 /* ---------- 강좌 정보 · 잔여석 ---------- */
+const stick = (sel, badge) => document.querySelectorAll(sel).forEach(n => {     // 동그란 날짜 스티커
+  n.hidden = !(badge && badge[0]);
+  n.querySelector('b').textContent = badge && badge[0] || '';
+  n.querySelector('i').textContent = badge && badge[1] || '';
+});
 function renderStatus(st) {
   S.status = st;
-  const c = st.config || {};
+  const list = st.classes, one = list.length === 1 ? list[0] : null, many = list.length > 1;
+  // 수업이 하나면 그 수업의 날짜·시간을 그대로, 여러 개면 수업 줄을 따로 보여 준다
+  const c = Object.assign({}, st.config, one ? { period: one.day || st.config.period, schedule: one.time || st.config.schedule } : { period: '', schedule: '' });
   document.querySelectorAll('[data-c]').forEach(n => { n.textContent = c[n.dataset.c] || ''; });
   document.querySelectorAll('[data-row]').forEach(r => { r.hidden = !c[r.dataset.row]; });
   if (c.title) document.title = c.title + ' 원데이 클래스 신청';
-  const badge = Array.isArray(c.badge) ? c.badge : [];
-  document.querySelectorAll('[data-stk]').forEach(s => {
-    s.hidden = !badge[0];
-    s.querySelector('b').textContent = badge[0] || '';
-    s.querySelector('i').textContent = badge[1] || '';
+  const days = [...new Set(list.map(k => k.date))];
+  stick('#s-intro [data-stk]', !list.length ? null : many && days.length > 1 ? [String(list.length), 'CLASSES'] : list[0].badge || (Array.isArray(c.badge) ? c.badge : null));
+
+  const pending = !!st.pending;                          // 남은 자리를 아직 확인하는 중
+  const seatText = k => pending ? '확인 중' : k.left <= 0 ? '마감' : '잔여 ' + k.left + '석';
+  const rows = $('#clsRows'); rows.hidden = !many; rows.textContent = '';
+  if (many) list.forEach((k, i) => {
+    const row = document.createElement('div'); row.className = 'row cl' + (!pending && k.left <= 0 ? ' out' : '');
+    const dt = document.createElement('dt'); dt.className = 'mono'; dt.textContent = 'Class ' + String(i + 1).padStart(2, '0');
+    const dd = document.createElement('dd'); dd.textContent = k.when;
+    const sm = document.createElement('small'); sm.textContent = k.name + ' · ' + seatText(k); dd.append(sm);
+    row.append(dt, dd); rows.append(row);
   });
 
-  const box = $('#classes');
-  $('#clsLegend').textContent = st.classes.length > 1 ? '희망 반' : '수업';
-  if (box.children.length !== st.classes.length) {
-    box.textContent = '';
-    st.classes.forEach(k => {
+  const box = $('#classes'), sig = list.map(k => k.id).join('|');
+  $('#clsLegend').textContent = many ? '희망 수업' : '수업';
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig; box.textContent = '';
+    list.forEach(k => {
       const lab = document.createElement('label'); lab.className = 'opt'; lab.dataset.id = k.id;
       const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'cls'; inp.value = k.id;
-      inp.addEventListener('change', () => { S.cls = k.id; paintClasses(); check2(); });
+      inp.addEventListener('change', () => { S.cls = k.id; S.auto = false; paintClasses(); check2(); });
       const radio = document.createElement('span'); radio.className = 'radio'; radio.setAttribute('aria-hidden', 'true');
       const txt = document.createElement('span'); txt.className = 'txt';
       const b = document.createElement('b'); const em = document.createElement('em'); txt.append(b, em);
@@ -504,33 +568,35 @@ function renderStatus(st) {
       lab.append(inp, radio, txt, tag); box.append(lab);
     });
   }
-  const pending = !!st.pending;                          // 남은 자리를 아직 확인하는 중
   let total = 0, lostPick = false;
-  st.classes.forEach((k, i) => {
+  list.forEach((k, i) => {
     const left = pending ? k.capacity : k.left;
     const lab = box.children[i], full = left <= 0;
     total += Math.max(0, left);
     lab.querySelector('b').textContent = k.name;
     lab.querySelector('em').textContent = k.when;
     const tag = lab.querySelector('.seat');
-    tag.textContent = pending ? '확인 중' : full ? '마감' : '잔여 ' + left + '석';
+    tag.textContent = seatText(k);
     tag.classList.toggle('out', full);
     lab.classList.toggle('full', full);
     lab.querySelector('input').disabled = full;
     if (full && S.cls === k.id) { S.cls = null; lostPick = true; }
   });
-  if (st.classes.length === 1 && (pending || st.classes[0].left > 0) && !S.cls) S.cls = st.classes[0].id;   // 수업이 하나면 미리 선택
+  if (S.cls && !list.some(k => k.id === S.cls)) { S.cls = null; lostPick = !S.auto; }                  // 고른 수업이 닫히거나 없어짐
+  if (many && S.auto) S.cls = null;                                                                     // 하나라서 미리 골라 둔 것은, 수업이 여러 개가 되면 푼다
+  if (one && (pending || one.left > 0) && !S.cls) { S.cls = one.id; S.auto = true; }                    // 수업이 하나면 미리 선택
   box.querySelectorAll('input').forEach(i => { i.checked = i.value === S.cls; });
-  if (lostPick) toast('선택하신 수업이 방금 마감됐어요.');
+  if (lostPick) { toast('선택하신 수업은 지금 신청할 수 없어요.'); if (S.screen === 's3') go('s2', true); }
   paintClasses(); check2();
 
   const all = $('#seatAll'), closed = st.closed || total === 0;
+  st.closed = closed;
   all.classList.toggle('out', closed);
   all.innerHTML = '<i></i><span></span>';
   all.querySelector('span').textContent = pending ? '확인 중' : closed ? '마감' : '잔여 ' + total + '석';
   const start = $('#start');
   start.disabled = closed;
-  start.innerHTML = closed ? '모집이 마감됐어요' : '신청 시작하기' + ARROW;
+  start.innerHTML = !list.length ? '지금은 열린 수업이 없어요' : closed ? '모집이 마감됐어요' : '신청 시작하기' + ARROW;
 }
 function paintClasses() {
   document.querySelectorAll('.opt').forEach(l => l.classList.toggle('sel', l.dataset.id === S.cls));
@@ -612,6 +678,7 @@ $('#submit').addEventListener('click', () => {
       if (FB && !data.website) mirror(data);
       $('#tName').textContent = res.name || data.name;
       $('#tCls').textContent = res.className + ' · ' + res.when;
+      stick('#s-done [data-stk]', res.badge || (Array.isArray(INFO.badge) ? INFO.badge : null));
       $('#tNo').textContent = res.no;
       go('s-done');
       return;
@@ -630,7 +697,7 @@ $('#home').addEventListener('click', () => {
   el.health.checked = el.agree.checked = false;
   document.querySelectorAll('#s2 input').forEach(i => { i.checked = false; });
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
-  Object.assign(S, { cls: null, level: null, phoneTouched: false, emailTouched: false });
+  Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false, emailTouched: false });
   check1(); paintClasses(); check2(); check3();
   refresh().catch(() => {});
   go('s-intro', true);
