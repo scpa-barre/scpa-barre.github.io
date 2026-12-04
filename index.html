@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="build" content="20261205085515">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -848,6 +849,17 @@ $('#home').addEventListener('click', () => {
 if (demo) $('#demo').hidden = false;
 boot();
 setInterval(() => { if (!liveOn && !document.hidden && S.screen !== 's-done' && !S.busy) refresh().catch(() => {}); }, 30000);
+/* 새 버전이 올라와 있으면 스스로 다시 연다 (첫 화면에 있을 때만: 입력하던 내용이 지워지지 않게) */
+const BUILD = (document.querySelector('meta[name="build"]') || {}).content || '';
+async function fresh() {
+  if (!FB || !BUILD || BUILD === 'dev' || document.hidden || S.screen !== 's-intro' || S.busy) return;
+  try {
+    const v = (await (await fetch('version.txt?b=' + Date.now(), { cache: 'no-store' })).text()).trim();
+    let seen = ''; try { seen = sessionStorage.getItem('mb-build') || ''; } catch (e) {}
+    if (/^[0-9]{8,14}$/.test(v) && v !== BUILD && v !== seen && S.screen === 's-intro') { try { sessionStorage.setItem('mb-build', v); } catch (e) {} location.replace(location.pathname + '?v=' + v); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', fresh); setTimeout(fresh, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.status && !S.busy && S.screen !== 's-done') refresh().catch(() => {}); });
 /* 태블릿·PC에서는 폰용 화면을 높이에 맞춰 통째로 키워요 */
 /* 배율은 '주소창이 다 보일 때의 화면 높이'(100svh)로 정한다. innerHeight는 스크롤하면서 Safari 주소창·탭 막대가 접히고 펴질 때마다 바뀌어서,

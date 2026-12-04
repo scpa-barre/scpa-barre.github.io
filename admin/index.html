@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="build" content="20261205085515">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -521,7 +522,18 @@ function paint() {
   if (!rows.length) { empty.append(el('span', 'disp', q ? 'No match' : 'Not yet'), document.createTextNode(q ? '찾는 신청자가 없어요. 이름이나 번호를 다시 확인해 주세요.' : '아직 신청자가 없어요. 신청이 들어오면 여기에 바로 보여요.')); }
 }
 $('#q').addEventListener('input', () => { if (ROWS) paint(); });
-setInterval(() => { if (ROWS && VIEW === 'app' && !busyId) render(); purge(); }, 60000);   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
+setInterval(() => { if (ROWS && VIEW === 'app' && !busyId) render(); purge(); }, 60000);
+/* 새 버전이 올라오면 스스로 다시 연다. 예전 화면을 계속 열어 두면 새로 생긴 기능(예: 확정 여부를 예약 조회에 반영)이 빠진 채로 동작하기 때문 */
+const BUILD = (document.querySelector('meta[name="build"]') || {}).content || '';
+async function fresh() {
+  if (demo || !BUILD || BUILD === 'dev' || document.hidden || !ROWS || busyId || (VIEW === 'set' && DIRTY)) return;
+  try {
+    const v = (await (await fetch('../version.txt?b=' + Date.now(), { cache: 'no-store' })).text()).trim();
+    let seen = ''; try { seen = sessionStorage.getItem('mb-build') || ''; } catch (e) {}
+    if (/^[0-9]{8,14}$/.test(v) && v !== BUILD && v !== seen) { try { sessionStorage.setItem('mb-build', v); } catch (e) {} location.replace(location.pathname + '?v=' + v); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', fresh); setInterval(fresh, 300000); setTimeout(fresh, 6000);   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
 head();
 
 /* ---------- 연락처에 저장 ----------
