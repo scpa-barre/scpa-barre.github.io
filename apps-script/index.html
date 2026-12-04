@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEN’S BARRE 원데이 클래스 신청</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@150,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 포스터 E 코발트와 한 벌 · IDEA 포스터가 그대로 신청서가 된다 · PICTURE Men’s + BARRE 타이포 락업과 날짜 스티커
+   COLOUR 코발트 #1838D8 + 본 화이트 #F4F1EA 두 색만 · TYPE Instrument Serif Italic / Anybody 와이드 / DM Mono 라벨
+   LAYOUT 인트로·완료는 파란 바탕, 입력 단계는 흰 바탕에 파란 글씨, 아래 고정 버튼 */
+:root{--blue:#1838D8;--bone:#F4F1EA;--navy:#0D1F8C;--err:#C8321F}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bone);color:var(--blue);font:15px/1.6 'Archivo','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.tone-blue{background:var(--blue)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.app{position:relative;max-width:440px;min-height:100vh;min-height:100dvh;margin:0 auto;--cw:calc(min(100vw,440px) - 48px)}
+@media (min-width:520px){body,body.tone-blue{background:#E2DED4;padding:32px 0}.app{min-height:820px;box-shadow:0 30px 70px -40px rgba(13,31,140,.55);overflow:hidden}}
+.screen{display:none;position:relative;min-height:inherit;padding:14px 24px 0;flex-direction:column;background:var(--bg);color:var(--ink)}
+.screen.blue{--bg:var(--blue);--ink:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84)}
+.screen.light{--bg:var(--bone);--ink:var(--blue);--line:rgba(24,56,216,.45);--soft:rgba(24,56,216,.86)}
+.screen.on{display:flex;animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+.screen.on.rev{animation-name:inBack}
+@keyframes in{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rule{height:1px;background:var(--line);transform-origin:left;animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+/* 포스터의 타이포 락업 */
+.mens{display:block;font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:calc(var(--lw,var(--cw))*.504);line-height:.78;letter-spacing:-.02em;margin-left:calc(var(--lw,var(--cw))*.018);white-space:nowrap}
+.barre{display:block;font-family:'Anybody','Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:150%;font-size:calc(var(--lw,var(--cw))*.1933);line-height:.86;margin:calc(var(--lw,var(--cw))*.0084) 0 0 calc(var(--lw,var(--cw))*-.0126);white-space:nowrap}
+/* 날짜 스티커 */
+.stk{position:absolute;width:3.96em;height:3.96em;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;white-space:nowrap;animation:stick .7s .55s cubic-bezier(.3,1.5,.5,1) both}
+.stk b{font-size:1em;line-height:.8;letter-spacing:-.02em}
+.stk i{margin-top:.5em;font-style:normal;font-size:.41em;line-height:.8;letter-spacing:.32em;padding-left:.32em}
+@keyframes stick{from{opacity:0;transform:rotate(-24deg) scale(.3)}to{opacity:1;transform:rotate(12deg) scale(1)}}
+/* 버튼 */
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-family:'Noto Sans KR',sans-serif;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform .2s}
+.cta:hover:not(:disabled){transform:translateY(-1px)}
+.cta:disabled{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);opacity:.62;cursor:not-allowed}
+.foot{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:28px 0 22px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.hint{margin-top:10px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft);text-wrap:balance}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="tone-blue">
+<main class="app" id="app">
+  <p class="demo" id="demo" hidden>미리보기 모드 · 신청 내용이 저장되지 않아요</p>
+
+  <!-- ───────── 인트로 (파란 바탕) ───────── -->
+  <style>
+  .demo{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;padding:3px 12px 4px;border-radius:0 0 8px 8px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:11px;white-space:nowrap}
+  .lock{position:relative;margin-top:calc(var(--cw)*.32 + 14px)}
+  .lock .stk{right:0;top:calc(var(--cw)*-.31);font-size:calc(var(--cw)*.066)}
+  .lock .mens{animation:rise .8s .15s cubic-bezier(.2,.7,.2,1) both}
+  .lock .barre{animation:wipe .8s .4s cubic-bezier(.6,0,.2,1) both}
+  @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
+  .kor{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+  .ko{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:15px;line-height:1.4}
+  .intro{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
+  .info{margin-top:22px;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row dd{text-align:right;font-size:17px;line-height:1.3;text-wrap:balance}
+  .seat{display:inline-flex;align-items:center;gap:7px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR','Archivo',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
+  .seat i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.8s ease-in-out infinite}
+  .seat.out{opacity:.6}.seat.out i{display:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  </style>
+  <section class="screen blue on" id="s-intro" aria-labelledby="h-intro">
+    <div class="head"><span class="mono">THE LAB</span><span class="mono">ONE-DAY CLASS</span></div>
+    <div class="rule"></div>
+    <div class="lock">
+      <span class="stk" data-stk aria-hidden="true" hidden><b></b><i></i></span>
+      <h1 id="h-intro" tabindex="-1"><span class="mens">Men’s</span> <span class="barre">BARRE</span></h1>
+    </div>
+    <div class="kor rise" style="animation-delay:.5s">
+      <p class="ko"><span data-c="title">MEN’S BARRE</span> 원데이 클래스 신청</p>
+      <span class="seat" id="seatAll" aria-live="polite"><i></i><span>확인 중</span></span>
+    </div>
+    <p class="intro rise" data-c="intro" style="animation-delay:.55s"></p>
+    <dl class="info rise" style="animation-delay:.6s">
+      <div class="row" data-row="period"><dt class="mono">Date</dt><dd data-c="period">…</dd></div>
+      <div class="row" data-row="schedule"><dt class="mono">Time</dt><dd data-c="schedule">…</dd></div>
+      <div class="row" data-row="place"><dt class="mono">Place</dt><dd data-c="place">…</dd></div>
+      <div class="row" data-row="fee"><dt class="mono">Fee</dt><dd data-c="fee">…</dd></div>
+    </dl>
+    <div class="foot">
+      <button class="cta" id="start" type="button" disabled>불러오는 중…</button>
+    </div>
+  </section>
+
+  <!-- ───────── 입력 단계 공통 (흰 바탕) ───────── -->
+  <style>
+  .top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+  .back{width:44px;height:44px;margin-left:-12px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+  .bar{position:relative;height:5px}
+  .bar::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--line)}
+  .bar b{position:absolute;left:0;top:0;height:5px;background:var(--ink);transition:width .9s .15s cubic-bezier(.6,0,.2,1)}
+  .step{margin-top:30px}
+  .disp{margin-top:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:66px;line-height:.9;letter-spacing:-.015em;white-space:nowrap}
+  .h2{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:18px;line-height:1.3}
+  .lead{margin-top:2px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft)}
+  </style>
+
+  <!-- ───────── 1 기본 정보 ───────── -->
+  <style>
+  .fields{margin-top:28px;display:flex;flex-direction:column;gap:26px}
+  .field label,.lbl{display:block;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500}
+  .field small,.lbl small{font-weight:400;font-size:13px;color:var(--soft)}
+  .inp{position:relative}
+  .inp input{width:100%;margin-top:4px;padding:10px 34px 10px 0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;font-size:19px;-webkit-appearance:none;appearance:none;transition:box-shadow .2s}
+  .inp input::placeholder{color:rgba(24,56,216,.42)}
+  .inp input:focus{outline:none;box-shadow:0 2px 0 var(--ink)}
+  .field.bad input{border-bottom-color:var(--err);box-shadow:0 2px 0 var(--err)}
+  .tick{position:absolute;right:2px;top:17px;opacity:0;transition:opacity .2s}
+  .field.ok .tick{opacity:1}.field.ok .tick path{stroke-dasharray:24;animation:tickDraw .45s ease-out both}
+  @keyframes tickDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+  .err,.need{margin-top:8px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--err)}
+  .err.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  </style>
+  <section class="screen light" id="s1" aria-labelledby="h1">
+    <div class="top"><button class="back" type="button" data-back="s-intro" aria-label="이전 화면"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mono">01 / 03</span></div>
+    <div class="bar" role="progressbar" aria-label="신청 진행 단계" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"><b data-from="0%" data-to="33.4%"></b></div>
+    <p class="mono step rise">Step 01</p>
+    <p class="disp rise" aria-hidden="true">About you</p>
+    <h2 class="h2 rise" id="h1" tabindex="-1">기본 정보</h2>
+    <p class="lead rise">신청 확인과 수업 안내 연락에만 사용해요.</p>
+    <div class="fields rise" style="animation-delay:.12s">
+      <div class="field" id="f-name">
+        <label for="name">이름</label>
+        <div class="inp"><input id="name" type="text" autocomplete="name" placeholder="홍길동" maxlength="30"><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="phone">연락처</label>
+        <div class="inp"><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" aria-describedby="e-phone"><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <p class="err" id="e-phone" hidden>휴대폰 번호 10~11자리를 입력해 주세요.</p>
+      </div>
+      <div class="field" id="f-email">
+        <label for="email">이메일 <small>(선택)</small></label>
+        <div class="inp"><input id="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="80" aria-describedby="e-email"><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <p class="err" id="e-email" hidden>이메일 형식을 확인해 주세요.</p>
+      </div>
+      <div class="trap" aria-hidden="true"><label for="website">웹사이트</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+    </div>
+    <div class="foot">
+      <button class="cta" id="next1" type="button" disabled>다음 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="hint">이름과 연락처를 입력하면 다음으로 넘어가요</p>
+    </div>
+  </section>
+
+  <!-- ───────── 2 수업 선택 ───────── -->
+  <style>
+  fieldset{border:0;margin-top:26px}
+  legend{font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500}
+  .opts{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .opt{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+  .opt input,.chip input{position:absolute;opacity:0;width:1px;height:1px}
+  .opt:has(input:focus-visible),.chip:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .radio{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center}
+  .opt.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .opt.sel .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;animation:pop .35s cubic-bezier(.3,1.4,.5,1) both}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .opt.full{border-style:dashed;opacity:.5;cursor:not-allowed}
+  .opt .txt{flex:1}
+  .opt b{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.35}
+  .opt em{display:block;font-style:normal;font-size:14px;line-height:1.4;opacity:.9}
+  .chips{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .chip{position:relative;display:flex;align-items:center;justify-content:center;height:44px;padding:0 6px;border:1px solid var(--line);border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .chip.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  @media (max-width:359px){.chip{font-size:13px;padding:0 2px}}
+  </style>
+  <section class="screen light" id="s2" aria-labelledby="h2">
+    <div class="top"><button class="back" type="button" data-back="s1" aria-label="이전 화면"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mono">02 / 03</span></div>
+    <div class="bar" role="progressbar" aria-label="신청 진행 단계" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"><b data-from="33.4%" data-to="66.7%"></b></div>
+    <p class="mono step rise">Step 02</p>
+    <p class="disp rise" aria-hidden="true">Your class</p>
+    <h2 class="h2 rise" id="h2" tabindex="-1">수업 선택</h2>
+    <fieldset class="rise" style="animation-delay:.12s">
+      <legend id="clsLegend">희망 반</legend>
+      <div class="opts" id="classes" aria-live="polite"></div>
+    </fieldset>
+    <fieldset class="rise" style="animation-delay:.18s">
+      <legend>필라테스·바레 경험</legend>
+      <div class="chips" id="levels">
+        <label class="chip"><input type="radio" name="level" value="처음이에요">처음이에요</label>
+        <label class="chip"><input type="radio" name="level" value="조금 해봤어요">조금 해봤어요</label>
+        <label class="chip"><input type="radio" name="level" value="꾸준히 해요">꾸준히 해요</label>
+      </div>
+    </fieldset>
+    <div class="foot">
+      <button class="cta" id="next2" type="button" disabled>다음 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="hint">남은 자리는 30초마다 새로 확인해요</p>
+    </div>
+  </section>
+
+  <!-- ───────── 3 확인 및 동의 ───────── -->
+  <style>
+  .sum{margin-top:22px;padding:10px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .sum .hd{display:flex;justify-content:space-between;align-items:center}
+  .link{border:0;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
+  .sum .ln{display:flex;gap:14px;align-items:baseline;font-size:16px;line-height:1.4}
+  .sum .ln .mono{flex:none;width:44px}
+  .note{margin-top:20px}
+  .note textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font-size:16px;line-height:1.5;resize:none;transition:box-shadow .2s,border-color .2s}
+  .note textarea::placeholder{color:rgba(24,56,216,.5)}
+  .note textarea:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .box{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;font-family:'Noto Sans KR',sans-serif;cursor:pointer}
+  .box input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px}
+  .box:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .sq{flex:none;width:22px;height:22px;border:1.5px solid var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .sq svg{opacity:0}
+  .box input:checked+.sq{background:var(--ink)}
+  .box input:checked+.sq svg{opacity:1}.box input:checked+.sq path{stroke-dasharray:24;animation:tickDraw .35s ease-out both}
+  .agree{margin-top:14px;padding:12px 8px 12px 14px;border:1px solid var(--line);transition:box-shadow .2s,border-color .2s}
+  .agree.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .agree .hd{display:flex;align-items:center;gap:6px}
+  .agree .box{flex:1}
+  .must{font-size:15px;font-weight:700;line-height:1.4;text-wrap:balance}
+  @media (max-width:359px){.must{font-size:14px}}
+  .more{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .more svg{transition:transform .25s}.more[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .terms{margin:8px 6px 0 0;padding-top:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;animation:rise .3s ease-out both}
+  .terms dt{color:var(--soft);white-space:nowrap}
+  </style>
+  <section class="screen light" id="s3" aria-labelledby="h3">
+    <div class="top"><button class="back" type="button" data-back="s2" aria-label="이전 화면"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mono">03 / 03</span></div>
+    <div class="bar" role="progressbar" aria-label="신청 진행 단계" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><b data-from="66.7%" data-to="100%"></b></div>
+    <p class="mono step rise">Step 03</p>
+    <p class="disp rise" aria-hidden="true">Last step</p>
+    <h2 class="h2 rise" id="h3" tabindex="-1">확인 및 동의</h2>
+    <div class="sum rise" style="animation-delay:.1s">
+      <div class="hd"><span class="mono">Summary</span><button class="link" type="button" data-back="s1">수정</button></div>
+      <div class="ln"><span class="mono">Name</span><span id="sumWho"></span></div>
+      <div class="ln"><span class="mono">Class</span><span id="sumCls"></span></div>
+    </div>
+    <div class="note rise" style="animation-delay:.14s">
+      <label class="lbl" for="note">운동할 때 주의할 부위 <small>(선택)</small></label>
+      <textarea id="note" rows="2" maxlength="300" placeholder="예: 허리 통증, 무릎 수술 이력"></textarea>
+      <label class="box" style="margin-top:8px"><input type="checkbox" id="health"><span class="sq" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="font-size:13px">[선택] 위 건강 정보 수집·이용 동의</span></label>
+      <p class="need" id="needHealth" hidden>주의할 부위를 적으셨다면 건강 정보 동의가 필요해요.</p>
+    </div>
+    <div class="agree rise" id="agreeBox" style="animation-delay:.18s">
+      <div class="hd">
+        <label class="box"><input type="checkbox" id="agree"><span class="sq" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="must">[필수] 개인정보 수집·이용 동의</span></label>
+        <button class="more" id="more" type="button" aria-expanded="false" aria-controls="terms" aria-label="동의 내용 보기"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <dl class="terms" id="terms" hidden>
+        <dt>받는 곳</dt><dd data-c="host"></dd>
+        <dt>수집 항목</dt><dd>이름, 연락처, 이메일(선택)</dd>
+        <dt>이용 목적</dt><dd>신청 확인, 수업 안내</dd>
+        <dt>보유 기간</dt><dd data-c="retention"></dd>
+        <dt>미동의 시</dt><dd>신청할 수 없어요</dd>
+      </dl>
+    </div>
+    <div class="foot">
+      <button class="cta" id="submit" type="button" disabled>신청 완료하기</button>
+      <p class="hint">필수 항목에 동의하면 신청할 수 있어요</p>
+    </div>
+  </section>
+
+  <!-- ───────── 완료 · 수강증 (파란 바탕) ───────── -->
+  <style>
+  #s-done{padding-bottom:30px}
+  .doneT{margin-top:30px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:22px;line-height:1.3}
+  /* 프린터: 출력구(slot)에서 티켓이 아래로 일정한 속도로 밀려 나온다 */
+  .printer{position:relative;align-self:center;width:100%;max-width:330px;margin-top:24px}
+  .slot{height:14px;margin:0 -14px;border-radius:7px;background:#0A1870;box-shadow:inset 0 3px 5px rgba(0,0,0,.55),0 1px 0 rgba(244,241,234,.22)}
+  .feed{position:relative;margin-top:-7px;clip-path:inset(0 -60px -90px -60px)}
+  .feed::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;z-index:2;background:linear-gradient(rgba(4,12,80,.32),rgba(4,12,80,0));pointer-events:none}
+  .ticket{position:relative;--lw:min(calc(min(100vw,440px) - 96px),282px);background:var(--bone);color:var(--blue);--ink:var(--blue);--bg:var(--bone);box-shadow:0 26px 50px -26px rgba(4,12,80,.75);animation:print 1.9s .35s linear both}
+  @keyframes print{0%{transform:translateY(-101%)}86%{transform:translateY(-1.4%);animation-timing-function:ease-out}100%{transform:none}}
+  @keyframes stamp{from{opacity:0;transform:rotate(12deg) scale(1.8)}to{opacity:1;transform:rotate(12deg) scale(1)}}
+  .ticket .main{position:relative;padding:22px 24px 22px}
+  .ticket .stk{right:18px;top:16px;font-size:calc(var(--lw)*.067);animation:stamp .4s 2.35s cubic-bezier(.2,1.4,.4,1) both}
+  .ticket .lockup{margin-top:calc(var(--lw)*.2)}
+  .ticket dl{margin-top:22px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:baseline;font-size:15px;line-height:1.4}
+  .ticket dd{text-wrap:balance}
+  .perf{height:0;margin:0 16px;border-top:2px dashed rgba(24,56,216,.45)}
+  .notch{position:absolute;bottom:59px;width:22px;height:22px;border-radius:50%;background:var(--blue)}
+  .notch.l{left:-11px}.notch.r{right:-11px}
+  .stub{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+  .stub b{font-family:'Archivo','Arial Black',sans-serif;font-stretch:125%;font-weight:900;font-size:19px;letter-spacing:.03em;line-height:1}
+  .after{margin-top:26px;font-family:'Noto Sans KR',sans-serif;text-align:center}
+  .after small{display:block;font-size:13px;color:var(--soft);text-wrap:balance}
+  .home{align-self:center;margin-top:18px;height:44px;padding:0 24px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;cursor:pointer;white-space:nowrap}
+  </style>
+  <section class="screen blue" id="s-done" aria-labelledby="h-done">
+    <div class="head"><span class="mono">THE LAB</span><span class="mono">Enrolled</span></div>
+    <div class="rule"></div>
+    <h2 class="doneT rise" id="h-done" tabindex="-1">신청이 완료됐어요</h2>
+    <div class="printer">
+      <div class="slot" aria-hidden="true"></div>
+      <div class="feed">
+    <div class="ticket">
+      <div class="main">
+        <span class="mono">Admit one</span>
+        <span class="stk" data-stk aria-hidden="true" hidden><b></b><i></i></span>
+        <p class="lockup"><span class="mens">Men’s</span> <span class="barre">BARRE</span></p>
+        <dl>
+          <dt class="mono">Name</dt><dd id="tName"></dd>
+          <dt class="mono">Class</dt><dd id="tCls"></dd>
+          <dt class="mono">Place</dt><dd data-c="place"></dd>
+        </dl>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="notch l" aria-hidden="true"></div><div class="notch r" aria-hidden="true"></div>
+      <div class="stub"><span class="mono">No.</span><b id="tNo"></b></div>
+    </div>
+      </div>
+    </div>
+    <p class="after rise" style="animation-delay:2.5s"><small data-c="notice"></small></p>
+    <button class="home rise" id="home" type="button" style="animation-delay:2.5s">처음으로</button>
+  </section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:104px;z-index:20;width:max-content;max-width:min(360px,calc(100% - 48px));padding:12px 18px;border-radius:14px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;text-align:center;opacity:0;transform:translate(-50%,16px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* 다른 곳(GitHub Pages 등)에 올릴 때만 웹앱 주소(…/exec)를 넣어요. 구글 Apps Script에서 바로 열면 비워 두세요. */
+const ENDPOINT = '';
+
+/* 파일을 그냥 열었을 때 보이는 미리보기용 예시 — 실제 정보는 Code.gs의 CONFIG에서 바꿔요 */
+const DEMO = {
+  config: { title: 'MEN’S BARRE', intro: '[강좌 소개 한두 문장 — 수업 방식, 대상, 효과]', period: '12.13 (일)', schedule: '11:00 – 11:50 · 50분', place: 'THE LAB', fee: '[금액]', host: '[주최·담당 부서]', notice: '[연락 방법]으로 수업 전 안내드려요', retention: '강좌 종료 후 [기간] 이내 파기', badge: ['12.13', 'SUN'] },
+  classes: [{ id: 'A', name: '원데이 클래스', when: '12.13 (일) 11:00–11:50', capacity: 10, left: 7 }],
+  closed: false
+};
+
+const hasGAS = !!(window.google && google.script && google.script.run);
+const demo = !hasGAS && !ENDPOINT;
+const copy = o => JSON.parse(JSON.stringify(o));
+let demoNo = 0;
+function demoSubmit(d) {
+  const c = DEMO.classes.find(x => x.id === d.classId);
+  if (!c || c.left <= 0) return { ok: false, code: 'full', message: (c ? c.name : '선택한 수업') + ' 정원이 방금 찼어요.', status: copy(DEMO) };
+  c.left--; demoNo++;
+  return { ok: true, no: 'BR-' + String(demoNo).padStart(4, '0'), name: d.name, className: c.name, when: c.when };
+}
+function api(fn, arg) {
+  if (hasGAS) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](arg));
+  if (ENDPOINT) {
+    return fn === 'getStatus'
+      ? fetch(ENDPOINT + '?action=status').then(r => r.json())
+      : fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(arg) }).then(r => r.json());
+  }
+  return new Promise(ok => setTimeout(() => ok(fn === 'getStatus' ? copy(DEMO) : demoSubmit(arg)), 600));
+}
+
+const $ = s => document.querySelector(s);
+const S = { screen: 's-intro', cls: null, level: null, status: null, busy: false, phoneTouched: false, emailTouched: false };
+const el = { name: $('#name'), phone: $('#phone'), email: $('#email'), note: $('#note'), health: $('#health'), agree: $('#agree') };
+const ARROW = ' <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* ---------- 화면 이동 ---------- */
+function go(id, back) {
+  const cur = $('#' + S.screen), next = $('#' + id);
+  cur.classList.remove('on', 'rev');
+  next.classList.add('on'); next.classList.toggle('rev', !!back);
+  S.screen = id;
+  document.body.className = next.classList.contains('blue') ? 'tone-blue' : 'tone-light';
+  window.scrollTo(0, 0);
+  const bar = next.querySelector('.bar b');
+  if (bar) { bar.style.width = back ? bar.dataset.to : bar.dataset.from; void bar.offsetWidth; bar.style.width = bar.dataset.to; }
+  const h = next.querySelector('[tabindex="-1"]');
+  if (h) h.focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(b.dataset.back, true)));
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+/* ---------- 강좌 정보 · 잔여석 ---------- */
+function renderStatus(st) {
+  S.status = st;
+  const c = st.config || {};
+  document.querySelectorAll('[data-c]').forEach(n => { n.textContent = c[n.dataset.c] || ''; });
+  document.querySelectorAll('[data-row]').forEach(r => { r.hidden = !c[r.dataset.row]; });
+  if (c.title) document.title = c.title + ' 원데이 클래스 신청';
+  const badge = Array.isArray(c.badge) ? c.badge : [];
+  document.querySelectorAll('[data-stk]').forEach(s => {
+    s.hidden = !badge[0];
+    s.querySelector('b').textContent = badge[0] || '';
+    s.querySelector('i').textContent = badge[1] || '';
+  });
+
+  const box = $('#classes');
+  $('#clsLegend').textContent = st.classes.length > 1 ? '희망 반' : '수업';
+  if (box.children.length !== st.classes.length) {
+    box.textContent = '';
+    st.classes.forEach(k => {
+      const lab = document.createElement('label'); lab.className = 'opt'; lab.dataset.id = k.id;
+      const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'cls'; inp.value = k.id;
+      inp.addEventListener('change', () => { S.cls = k.id; paintClasses(); check2(); });
+      const radio = document.createElement('span'); radio.className = 'radio'; radio.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span'); txt.className = 'txt';
+      const b = document.createElement('b'); const em = document.createElement('em'); txt.append(b, em);
+      const tag = document.createElement('span'); tag.className = 'seat';
+      lab.append(inp, radio, txt, tag); box.append(lab);
+    });
+  }
+  let total = 0, lostPick = false;
+  st.classes.forEach((k, i) => {
+    const lab = box.children[i], full = k.left <= 0;
+    total += Math.max(0, k.left);
+    lab.querySelector('b').textContent = k.name;
+    lab.querySelector('em').textContent = k.when;
+    const tag = lab.querySelector('.seat');
+    tag.textContent = full ? '마감' : '잔여 ' + k.left + '석';
+    tag.classList.toggle('out', full);
+    lab.classList.toggle('full', full);
+    lab.querySelector('input').disabled = full;
+    if (full && S.cls === k.id) { S.cls = null; lostPick = true; }
+  });
+  if (st.classes.length === 1 && st.classes[0].left > 0 && !S.cls) S.cls = st.classes[0].id;   // 수업이 하나면 미리 선택
+  box.querySelectorAll('input').forEach(i => { i.checked = i.value === S.cls; });
+  if (lostPick) toast('선택하신 수업이 방금 마감됐어요.');
+  paintClasses(); check2();
+
+  const all = $('#seatAll'), closed = st.closed || total === 0;
+  all.classList.toggle('out', closed);
+  all.innerHTML = '<i></i><span></span>';
+  all.querySelector('span').textContent = closed ? '마감' : '잔여 ' + total + '석';
+  const start = $('#start');
+  start.disabled = closed;
+  start.innerHTML = closed ? '모집이 마감됐어요' : '신청 시작하기' + ARROW;
+}
+function paintClasses() {
+  document.querySelectorAll('.opt').forEach(l => l.classList.toggle('sel', l.dataset.id === S.cls));
+}
+function refresh() {
+  return api('getStatus').then(renderStatus);
+}
+function boot() {
+  const start = $('#start');
+  start.disabled = true; start.textContent = '불러오는 중…';
+  refresh().catch(() => {
+    start.disabled = false; start.textContent = '다시 불러오기';
+    start.onclick = () => { start.onclick = null; boot(); };
+    toast('신청 정보를 불러오지 못했어요. 다시 불러와 주세요.');
+  });
+}
+$('#start').addEventListener('click', () => { if (!$('#start').onclick && S.status && !S.status.closed) go('s1'); });
+
+/* ---------- 1 기본 정보 ---------- */
+const fmtPhone = v => {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length < 4) return d;
+  if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+  return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+};
+const nameOk = () => el.name.value.trim().length >= 2;
+const phoneOk = () => /^01\d-\d{3,4}-\d{4}$/.test(el.phone.value);
+const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.email.value.trim());
+function check1() {
+  $('#f-name').classList.toggle('ok', nameOk());
+  $('#f-phone').classList.toggle('ok', phoneOk());
+  const pBad = S.phoneTouched && el.phone.value && !phoneOk();
+  $('#f-phone').classList.toggle('bad', !!pBad);
+  const ep = $('#e-phone'); if (pBad && ep.hidden) { ep.hidden = false; ep.classList.remove('shake'); void ep.offsetWidth; ep.classList.add('shake'); } else if (!pBad) ep.hidden = true;
+  const hasMail = el.email.value.trim() !== '';
+  $('#f-email').classList.toggle('ok', hasMail && emailOk());
+  const eBad = S.emailTouched && hasMail && !emailOk();
+  $('#f-email').classList.toggle('bad', eBad);
+  $('#e-email').hidden = !eBad;
+  $('#next1').disabled = !(nameOk() && phoneOk() && (!hasMail || emailOk()));
+}
+el.name.addEventListener('input', check1);
+el.phone.addEventListener('input', () => { el.phone.value = fmtPhone(el.phone.value); S.phoneTouched = false; check1(); });
+el.phone.addEventListener('blur', () => { S.phoneTouched = true; check1(); });
+el.email.addEventListener('input', () => { S.emailTouched = false; check1(); });
+el.email.addEventListener('blur', () => { S.emailTouched = true; check1(); });
+$('#next1').addEventListener('click', () => go('s2'));
+
+/* ---------- 2 수업 선택 ---------- */
+document.querySelectorAll('#levels input').forEach(i => i.addEventListener('change', () => {
+  S.level = i.value;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.contains(i)));
+  check2();
+}));
+function check2() { $('#next2').disabled = !(S.cls && S.level); }
+$('#next2').addEventListener('click', () => {
+  const k = S.status.classes.find(x => x.id === S.cls);
+  $('#sumWho').textContent = el.name.value.trim() + ' · ' + el.phone.value;
+  $('#sumCls').textContent = k.name + ' · ' + k.when;
+  go('s3');
+});
+
+/* ---------- 3 확인 및 동의 ---------- */
+function check3() {
+  const needH = el.note.value.trim() !== '' && !el.health.checked;
+  $('#needHealth').hidden = !needH;
+  $('#agreeBox').classList.toggle('on', el.agree.checked);
+  if (!S.busy) $('#submit').disabled = !(el.agree.checked && !needH);
+}
+[el.note, el.health, el.agree].forEach(n => n.addEventListener(n === el.note ? 'input' : 'change', check3));
+$('#more').addEventListener('click', e => {
+  const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? '동의 내용 접기' : '동의 내용 보기');
+  $('#terms').hidden = !open;
+});
+$('#submit').addEventListener('click', () => {
+  if (S.busy) return;
+  S.busy = true;
+  const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>신청하는 중…';
+  const data = { name: el.name.value.trim(), phone: el.phone.value, email: el.email.value.trim(), classId: S.cls, level: S.level,
+                 note: el.note.value.trim(), healthAgree: el.health.checked, agree: el.agree.checked, website: $('#website').value };
+  api('submit', data).then(res => {
+    if (res && res.ok) {
+      $('#tName').textContent = res.name || data.name;
+      $('#tCls').textContent = res.className + ' · ' + res.when;
+      $('#tNo').textContent = res.no;
+      go('s-done');
+      return;
+    }
+    toast((res && res.message) || '신청하지 못했어요. 잠시 후 다시 눌러 주세요.');
+    if (res && res.status) renderStatus(res.status);
+    if (res && res.code === 'full') go('s2', true);
+    if (res && res.code === 'closed') { refresh().catch(() => {}); go('s-intro', true); }
+  }).catch(() => toast('연결이 불안정해요. 잠시 후 다시 눌러 주세요.'))
+    .finally(() => { S.busy = false; btn.textContent = '신청 완료하기'; check3(); });
+});
+
+/* ---------- 완료 ---------- */
+$('#home').addEventListener('click', () => {
+  ['name', 'phone', 'email', 'note'].forEach(k => { el[k].value = ''; });
+  el.health.checked = el.agree.checked = false;
+  document.querySelectorAll('#s2 input').forEach(i => { i.checked = false; });
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  Object.assign(S, { cls: null, level: null, phoneTouched: false, emailTouched: false });
+  check1(); paintClasses(); check2(); check3();
+  refresh().catch(() => {});
+  go('s-intro', true);
+});
+
+/* ---------- 시작 · 30초마다 잔여석 다시 확인 ---------- */
+if (demo) $('#demo').hidden = false;
+boot();
+setInterval(() => { if (!document.hidden && S.screen !== 's-done' && !S.busy) refresh().catch(() => {}); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.status) refresh().catch(() => {}); });
+}
+</script>
+</body>
+</html>

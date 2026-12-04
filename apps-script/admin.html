@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MEN’S BARRE 신청 현황 (관리자)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@150,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 신청 폼과 한 벌: 코발트 #1838D8 + 본 화이트 #F4F1EA, Instrument Serif Italic / Anybody 와이드 / DM Mono 라벨
+   위는 파란 바탕의 현황 요약, 아래는 흰 바탕의 신청자 목록 */
+:root{--blue:#1838D8;--bone:#F4F1EA;--navy:#0D1F8C;--err:#C8321F}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bone);color:var(--blue);font:15px/1.6 'Archivo','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.app{max-width:560px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bone)}
+@media (min-width:640px){body{background:#E2DED4;padding:32px 0}.app{min-height:0;box-shadow:0 30px 70px -40px rgba(13,31,140,.55)}}
+.mono{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.kr{font-family:'Noto Sans KR',sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── 현황 요약 (파란 바탕) ── */
+.hero{position:relative;padding:14px 24px 26px;background:var(--blue);color:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84)}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rule{height:1px;background:var(--line);transform-origin:left;animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
+.brand{position:relative;margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lock{--lw:150px}
+.mens{display:block;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:calc(var(--lw)*.504);line-height:.78;letter-spacing:-.02em;margin-left:calc(var(--lw)*.018);white-space:nowrap}
+.barre{display:block;font-family:'Anybody','Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:150%;font-size:calc(var(--lw)*.1933);line-height:.86;margin:calc(var(--lw)*.0084) 0 0 calc(var(--lw)*-.0126);white-space:nowrap}
+.stk{flex:none;width:3.96em;height:3.96em;border-radius:50%;background:var(--bone);color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;font-size:15px;white-space:nowrap}
+.stk b{font-size:1em;line-height:.8;letter-spacing:-.02em}
+.stk i{margin-top:.5em;font-style:normal;font-size:.41em;line-height:.8;letter-spacing:.32em;padding-left:.32em}
+.sub{margin-top:18px;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:15px;line-height:1.4}
+.sub small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--soft)}
+.stat{margin-top:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.num{display:flex;align-items:baseline;gap:10px;font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;line-height:.8;white-space:nowrap}
+.num b{font-size:76px;letter-spacing:-.03em}
+.num span{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-stretch:100%;font-size:16px;line-height:1}
+.seat{display:inline-flex;align-items:center;gap:7px;margin-bottom:2px;padding:2px 11px 3px;border:1px solid currentColor;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;white-space:nowrap}
+.seat i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.seat.full{background:var(--bone);color:var(--blue);border-color:var(--bone)}
+.seat.full i{display:none}
+.meter{margin-top:16px;height:5px;position:relative}
+.meter::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--line)}
+.meter i{position:absolute;left:0;top:0;height:5px;width:0;background:var(--bone);transition:width .9s cubic-bezier(.6,0,.2,1)}
+.classes{margin-top:16px;border-top:1px solid var(--line)}
+.cls{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cls dt{font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.35}
+.cls dt small{display:block;font-size:12px;color:var(--soft)}
+.cls dd{flex:none;font-size:16px;white-space:nowrap}
+.acts{margin-top:20px;display:flex;gap:8px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.fill{background:var(--bone);border-color:var(--bone);color:var(--blue)}
+.btn:disabled{opacity:.6;cursor:default}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.upd{margin-top:14px;color:var(--soft)}
+
+/* ── 신청자 목록 (흰 바탕) ── */
+.list{padding:22px 24px 40px;--line:rgba(24,56,216,.45);--soft:rgba(24,56,216,.86)}
+.find{position:relative}
+.find input{width:100%;padding:10px 40px 10px 0;border:0;border-bottom:1px solid var(--blue);border-radius:0;background:transparent;font-size:17px;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:rgba(24,56,216,.42)}
+.find input:focus{outline:none;box-shadow:0 2px 0 var(--blue)}
+.find svg{position:absolute;right:2px;top:13px;pointer-events:none}
+.bar{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rows{margin-top:10px;list-style:none;border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line);animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.rowbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;padding:13px 0 12px;border:0;background:none;text-align:left;cursor:pointer}
+.nm{display:flex;align-items:center;gap:8px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.35}
+.nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag{flex:none;padding:0 7px 1px;border-radius:999px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:11px;line-height:1.6;white-space:nowrap}
+.meta{grid-column:1;font-size:14px;line-height:1.4;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.side svg{transition:transform .25s}
+.rowbtn[aria-expanded="true"] .side svg{transform:rotate(180deg)}
+.more{padding:2px 0 16px;animation:rise .3s ease-out both}
+.more dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:7px 12px;align-items:baseline;font-size:15px;line-height:1.45}
+.more dt{font-family:'DM Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.more dd{font-family:'Archivo','Noto Sans KR',sans-serif}
+.more dd.kr{font-family:'Noto Sans KR',sans-serif}
+.note{padding:8px 12px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.links{margin-top:14px;display:flex;gap:8px}
+.links a{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.links a.call{background:var(--blue);color:var(--bone)}
+.links a.sms,.links a.mail{border:1px solid var(--line)}
+.empty{padding:44px 0 20px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft);text-wrap:balance}
+.empty .disp{display:block;margin-bottom:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:44px;line-height:1;color:var(--blue)}
+.demo{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;padding:3px 12px 4px;border-radius:0 0 8px 8px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:11px;white-space:nowrap}
+/* 권한 없음 */
+.deny{min-height:100vh;min-height:100dvh;padding:14px 24px 40px;background:var(--blue);color:var(--bone);--line:rgba(244,241,234,.55);--soft:rgba(244,241,234,.84);display:flex;flex-direction:column}
+.deny .disp{margin-top:84px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:64px;line-height:.92;letter-spacing:-.015em}
+.deny h1{margin-top:14px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:20px;line-height:1.35}
+.deny p{margin-top:8px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <!-- ───────── 현황 요약 ───────── -->
+  <section class="hero" aria-labelledby="h-title">
+    <p class="demo" id="demo" hidden>미리보기 · 예시 데이터</p>
+    <div class="head"><span class="mono" data-c="place">THE LAB</span><span class="mono">Admin</span></div>
+    <div class="rule"></div>
+    <div class="brand">
+      <h1 class="lock" id="h-title"><span class="mens">Men’s</span> <span class="barre">BARRE</span></h1>
+      <span class="stk" id="stk" aria-hidden="true" hidden><b></b><i></i></span>
+    </div>
+    <p class="sub">신청 현황 <small id="when"></small></p>
+    <div class="stat">
+      <p class="num" aria-live="polite"><b id="cnt">–</b><span id="cap"></span></p>
+      <span class="seat" id="seat" hidden><i></i><span></span></span>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <dl class="classes" id="classes" hidden></dl>
+    <div class="acts">
+      <button class="btn fill" id="reload" type="button">새로고침</button>
+      <a class="btn" id="sheet" target="_blank" rel="noopener" hidden>시트 열기 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <p class="mono upd" id="upd">Loading…</p>
+  </section>
+
+  <!-- ───────── 신청자 목록 ───────── -->
+  <section class="list" aria-labelledby="h-list">
+    <div class="find">
+      <label for="q" class="kr" style="display:block;font-size:13px;font-weight:500">신청자 찾기</label>
+      <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="이름 또는 연락처" autocomplete="off">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="top:34px"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </div>
+    <div class="bar"><h2 class="mono" id="h-list">Applicants</h2><span class="mono" id="shown"></span></div>
+    <ol class="rows" id="rows"></ol>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+</main>
+
+<!-- 관리자가 아닐 때 -->
+<main class="deny" id="deny" hidden>
+  <div class="head"><span class="mono">THE LAB</span><span class="mono">Admin</span></div>
+  <div class="rule"></div>
+  <p class="disp" aria-hidden="true">Staff only</p>
+  <h1>관리자 전용 페이지예요</h1>
+  <p>이 페이지는 신청 시트를 만든 구글 계정으로 로그인한 상태에서, 관리자용 주소로 들어왔을 때만 열려요. 다른 계정으로 로그인되어 있다면 계정을 바꾼 뒤 다시 열어 주세요.</p>
+</main>
+
+<script>
+{
+/* 파일을 그냥 열었을 때 보이는 예시 — 실제 데이터는 구글 시트에서 와요 */
+const DEMO = {
+  ok: true,
+  config: { title: 'MEN’S BARRE', period: '12.13 (일)', schedule: '11:00 – 11:50 · 50분', place: 'THE LAB', badge: ['12.13', 'SUN'] },
+  classes: [{ id: 'A', name: '원데이 클래스', when: '12.13 (일) 11:00–11:50', capacity: 10, count: 7 }],
+  rows: [
+    { no: 'BR-0007', at: '12.04 19:02', name: '김민준', phone: '010-1234-5678', email: 'minjun@example.com', cls: '원데이 클래스', level: '처음이에요', note: '' },
+    { no: 'BR-0006', at: '12.04 15:40', name: '이서준', phone: '010-2345-6789', email: '', cls: '원데이 클래스', level: '조금 해봤어요', note: '허리 통증이 있어 숙이는 동작은 천천히 하고 싶어요.' },
+    { no: 'BR-0005', at: '12.03 22:18', name: '박도윤', phone: '010-3456-7890', email: 'doyun@example.com', cls: '원데이 클래스', level: '처음이에요', note: '' },
+    { no: 'BR-0004', at: '12.03 12:07', name: '최지호', phone: '010-4567-8901', email: '', cls: '원데이 클래스', level: '꾸준히 해요', note: '' },
+    { no: 'BR-0003', at: '12.02 21:33', name: '정우진', phone: '010-5678-9012', email: 'woojin@example.com', cls: '원데이 클래스', level: '처음이에요', note: '무릎 수술 이력' },
+    { no: 'BR-0002', at: '12.02 09:15', name: '강현우', phone: '010-6789-0123', email: '', cls: '원데이 클래스', level: '조금 해봤어요', note: '' },
+    { no: 'BR-0001', at: '12.01 18:44', name: '윤태오', phone: '010-7890-1234', email: 'taeo@example.com', cls: '원데이 클래스', level: '처음이에요', note: '' },
+  ],
+  sheetUrl: '', updated: '19:05',
+};
+const hasGAS = !!(window.google && google.script && google.script.run);
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+let DATA = null, openNo = null;
+
+function load() {
+  if (!hasGAS) return new Promise(ok => setTimeout(() => ok(JSON.parse(JSON.stringify(DEMO))), 500));
+  return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).getAdminData());
+}
+
+function render(d) {
+  DATA = d;
+  const c = d.config || {};
+  document.querySelectorAll('[data-c]').forEach(n => { if (c[n.dataset.c]) n.textContent = String(c[n.dataset.c]).split(' · ')[0]; });
+  const badge = Array.isArray(c.badge) ? c.badge : [], stk = $('#stk');
+  stk.hidden = !badge[0]; stk.querySelector('b').textContent = badge[0] || ''; stk.querySelector('i').textContent = badge[1] || '';
+  $('#when').textContent = [c.period, c.schedule].filter(Boolean).join(' · ');
+
+  const total = d.rows.length, cap = d.classes.reduce((a, k) => a + (Number(k.capacity) || 0), 0), left = Math.max(0, cap - total);
+  $('#cnt').textContent = total;
+  $('#cap').textContent = cap ? '/ ' + cap + '명' : '명';
+  const seat = $('#seat'); seat.hidden = !cap;
+  seat.classList.toggle('full', cap > 0 && left === 0);
+  seat.querySelector('span').textContent = left === 0 ? '정원 마감' : '잔여 ' + left + '석';
+  requestAnimationFrame(() => { $('#meter').style.width = cap ? Math.min(100, total / cap * 100) + '%' : '0%'; });
+
+  const box = $('#classes'); box.textContent = ''; box.hidden = d.classes.length < 2;   // 반이 여러 개일 때만 반별 현황
+  d.classes.forEach(k => {
+    const row = el('div', 'cls'), dt = el('dt', null, k.name), dd = el('dd', null, k.count + ' / ' + k.capacity);
+    dt.append(el('small', null, k.when)); row.append(dt, dd); box.append(row);
+  });
+  const sheet = $('#sheet'); sheet.hidden = !d.sheetUrl; if (d.sheetUrl) sheet.href = d.sheetUrl;
+  $('#upd').textContent = 'Updated ' + (d.updated || '');
+  paint();
+}
+
+function paint() {
+  const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = DATA.rows.filter(r => !q || r.name.toLowerCase().includes(q) || (qd && r.phone.replace(/\D/g, '').includes(qd)));
+  const list = $('#rows'); list.textContent = '';
+  rows.forEach((r, i) => {
+    const li = el('li', 'row'); li.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
+    const btn = el('button', 'rowbtn'); btn.type = 'button'; btn.setAttribute('aria-expanded', String(openNo === r.no));
+    const nm = el('span', 'nm'); nm.append(el('b', null, r.name)); if (r.note) nm.append(el('span', 'flag', '주의할 부위'));
+    const meta = el('span', 'meta', [r.phone, r.level].filter(Boolean).join(' · '));
+    const side = el('span', 'side'); side.append(el('span', 'mono', r.no)); side.insertAdjacentHTML('beforeend', CHEV);
+    btn.append(nm, side, meta);
+    btn.addEventListener('click', () => { openNo = openNo === r.no ? null : r.no; paint(); });
+    li.append(btn);
+    if (openNo === r.no) {
+      const more = el('div', 'more'), dl = el('dl');
+      const add = (k, v, cls) => { if (!v) return; dl.append(el('dt', null, k)); const dd = el('dd', cls); if (v instanceof Node) dd.append(v); else dd.textContent = v; dl.append(dd); };
+      add('Phone', r.phone); add('Email', r.email); add('Class', r.cls, 'kr'); add('Level', r.level, 'kr'); add('Applied', r.at);
+      if (r.note) add('Note', el('p', 'note', r.note));
+      const links = el('div', 'links'), tel = r.phone.replace(/\D/g, '');
+      const a = (cls, href, text) => { const n = el('a', cls, text); n.href = href; n.target = '_top'; links.append(n); };
+      a('call', 'tel:' + tel, '전화'); a('sms', 'sms:' + tel, '문자'); if (r.email) a('mail', 'mailto:' + r.email, '메일');
+      more.append(dl, links); li.append(more);
+    }
+    list.append(li);
+  });
+  $('#shown').textContent = q ? rows.length + ' / ' + DATA.rows.length : DATA.rows.length + (DATA.rows.length === 1 ? ' person' : ' people');
+  const empty = $('#empty'); empty.hidden = rows.length > 0; empty.textContent = '';
+  if (!rows.length) { empty.append(el('span', 'disp', q ? 'No match' : 'Not yet'), document.createTextNode(q ? '찾는 신청자가 없어요. 이름이나 번호를 다시 확인해 주세요.' : '아직 신청자가 없어요. 신청이 들어오면 여기에 바로 보여요.')); }
+}
+
+function refresh(manual) {
+  const b = $('#reload');
+  if (manual) { b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span>불러오는 중'; }
+  return load().then(d => {
+    if (!d || !d.ok) { $('#app').hidden = true; $('#deny').hidden = false; return; }
+    render(d);
+  }).catch(() => { $('#upd').textContent = '불러오지 못했어요 · 새로고침을 눌러 주세요'; })
+    .finally(() => { b.disabled = false; b.textContent = '새로고침'; });
+}
+$('#reload').addEventListener('click', () => refresh(true));
+$('#q').addEventListener('input', () => { if (DATA) paint(); });
+if (!hasGAS) $('#demo').hidden = false;
+refresh(true);
+setInterval(() => { if (!document.hidden && DATA) refresh(false); }, 30000);   // 30초마다 새 신청 확인
+}
+</script>
+</body>
+</html>
