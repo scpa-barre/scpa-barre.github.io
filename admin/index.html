@@ -336,7 +336,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <p class="err" id="g-err" role="alert" hidden></p>
 </main>
 
-<script src="../config.js?v=20261205k"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="../config.js?v=20261205l"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
 /* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
    (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
@@ -725,20 +725,21 @@ async function start() {
   const cfgRef = F.doc(db, 'public', 'config'), stRef = F.doc(db, 'public', 'status');
   let stop = [];
   const off = () => { stop.forEach(f => f()); stop = []; ROWS = COUNTS = CFG = null; tickets = null; };
-  /* 예약 조회용 문서(tickets, 이름 = "연락처_이름")를 신청 목록과 맞춘다: 신청마다 하나씩 있게 채우고, 신청이 없어진 것(취소·보유 기간 경과)은 지운다.
-     신청 페이지가 만들지 못한 것, 이 기능이 생기기 전의 신청도 여기서 채워진다. 실패하면(연결 문제 등) 다음에 다시 맞춘다 */
-  let tickets = null, ticking = false, again = false;
+  /* 예약 조회용 문서(tickets, 이름 = "연락처_이름")를 신청 목록과 맞춘다: 신청마다 하나씩 있게 채우고, 확정 여부가 바뀌면 같이 바꾸고,
+     신청이 없어진 것(취소·보유 기간 경과)은 지운다. 신청 페이지가 만들지 못한 것, 이 기능이 생기기 전의 신청도 여기서 채워진다.
+     실패하면(연결 문제 등) 다음에 다시 맞춘다 */
+  let tickets = null, ticking = false, again = false;         // 서버에 있는 조회용 문서: 이름 → 확정 여부
   async function syncTickets() {
     if (ticking) { again = true; return; }
     if (!ROWS) return;
     ticking = true;
     try {
-      if (!tickets) tickets = new Set((await F.getDocs(F.collection(db, 'tickets'))).docs.map(d => d.id));
+      if (!tickets) tickets = new Map((await F.getDocs(F.collection(db, 'tickets'))).docs.map(d => [d.id, d.data().confirmed === true]));
       const want = new Map((ROWS || []).filter(r => r.phone && r.name && !r.name.includes('/')).map(r => [r.phone + '_' + r.name, r]));
-      for (const [id, r] of want) if (!tickets.has(id)) {
-        await F.setDoc(F.doc(db, 'tickets', id), { phone: r.phone, name: r.name, seq: r.seq, classId: r.classId, className: r.cls }); tickets.add(id);
+      for (const [id, r] of want) if (tickets.get(id) !== r.ok) {
+        await F.setDoc(F.doc(db, 'tickets', id), { phone: r.phone, name: r.name, seq: r.seq, classId: r.classId, className: r.cls, confirmed: r.ok }); tickets.set(id, r.ok);
       }
-      for (const id of Array.from(tickets)) if (!want.has(id)) { await F.deleteDoc(F.doc(db, 'tickets', id)); tickets.delete(id); }
+      for (const id of Array.from(tickets.keys())) if (!want.has(id)) { await F.deleteDoc(F.doc(db, 'tickets', id)); tickets.delete(id); }
     } catch (e) {}
     ticking = false;
     if (again) { again = false; syncTickets(); }
