@@ -60,7 +60,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205f"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261205g"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -246,7 +246,7 @@ button,input,textarea{font:inherit;color:inherit}
   @media (max-width:359px){.must{font-size:14px}}
   .more{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .more svg{transition:transform .25s}.more[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .terms{margin:8px 6px 0 0;padding-top:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;animation:rise .3s ease-out both}
+  .terms{margin:8px 6px 0 0;padding-top:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;animation:rise .3s ease-out both}
   .terms dt{color:var(--soft);white-space:nowrap}
   </style>
   <section class="screen light" id="s3" aria-labelledby="h3">
