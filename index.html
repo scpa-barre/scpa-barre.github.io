@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205115530">
+<meta name="build" content="20261205133235">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,11 +276,22 @@ button,input,textarea{font:inherit;color:inherit}
       </div>
       <dl class="terms" id="terms" hidden>
         <dt>수집 주체</dt><dd data-c="host"></dd>
-        <dt>수집 항목</dt><dd>성명, 연락처, 출생 연도, 필라테스·바레 경험, 운동 시 주의할 부위(선택)</dd>
-        <dt>건강 정보</dt><dd>‘운동할 때 주의할 부위’ 항목을 기재한 경우, 해당 건강 정보(민감정보)의 수집·이용에 함께 동의합니다.</dd>
+        <dt>수집 항목</dt><dd>성명, 연락처, 출생 연도, 필라테스·바레 경험</dd>
         <dt>이용 목적</dt><dd>수강 신청 확인 및 예약 조회, 수업 안내를 위한 연락, 개인별 적절한 수업 강도 설정</dd>
         <dt>보유 기간</dt><dd data-c="retention"></dd>
         <dt>동의 거부</dt><dd>동의를 거부할 권리가 있으며, 거부 시 수강 신청이 제한됩니다.</dd>
+      </dl>
+    </div>
+    <div class="agree rise" id="agreeBoxH" style="animation-delay:.2s" hidden>
+      <div class="hd">
+        <label class="box"><input type="checkbox" id="agreeH"><span class="sq" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="must">[필수] 민감정보 수집·이용 동의</span></label>
+        <button class="more" id="moreH" type="button" aria-expanded="false" aria-controls="termsH" aria-label="동의 내용 보기"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <dl class="terms" id="termsH" hidden>
+        <dt>수집 항목</dt><dd>‘운동할 때 주의할 부위’에 기재한 건강 정보</dd>
+        <dt>이용 목적</dt><dd>개인별 적절한 수업 강도 설정 및 안전한 수업 진행</dd>
+        <dt>보유 기간</dt><dd data-c="retention"></dd>
+        <dt>동의 거부</dt><dd>동의를 거부할 권리가 있으며, 거부 시 ‘운동할 때 주의할 부위’ 항목을 비우고 신청할 수 있습니다.</dd>
       </dl>
     </div>
     <div class="agree rise" id="agreeBox2" style="animation-delay:.22s">
@@ -736,6 +747,7 @@ $('#next2').addEventListener('click', () => {
   const k = S.status.classes.find(x => x.id === S.cls);
   $('#sumWho').textContent = el.name.value.trim() + ' · ' + el.birth.value + '년생 · ' + el.phone.value;
   setLines($('#sumCls'), [k.name, k.when]);                     // 수업 이름 / 일시를 한 줄씩
+  syncHealth();
   go('s3');
 });
 
@@ -747,18 +759,26 @@ $('#next2').addEventListener('click', () => {
   rows.forEach(r => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; dl.append(dt, dd); });
   $('#agreeBox2').hidden = !rows.length;
 })();
-const AGREES = [...document.querySelectorAll('#s3 .agree')].filter(b => !b.hidden)
+const AGREES = [...document.querySelectorAll('#s3 .agree')]
   .map(b => ({ box: b, chk: b.querySelector('input'), more: b.querySelector('.more'), terms: b.querySelector('.terms'), read: false }));
-const agreed = () => AGREES.every(a => a.chk.checked);
+const agreed = () => AGREES.every(a => a.box.hidden || a.chk.checked);   // 화면에 없는 칸(쓰지 않는 동의)은 건너뛴다
 function check3() {
   AGREES.forEach(a => a.box.classList.toggle('on', a.chk.checked));
   if (!S.busy) $('#submit').disabled = !agreed();
 }
-const warnRead = () => { $('#needRead').hidden = !AGREES.some(a => a.box.classList.contains('warn')); };
+const warnRead = () => { $('#needRead').hidden = !AGREES.some(a => !a.box.hidden && a.box.classList.contains('warn')); };
 const showTerms = (a, open) => {
   a.more.setAttribute('aria-expanded', String(open)); a.more.setAttribute('aria-label', open ? '동의 내용 접기' : '동의 내용 보기');
   a.terms.hidden = !open;
 };
+const clearAgree = a => { a.chk.checked = false; a.read = false; a.box.classList.remove('warn'); showTerms(a, false); };
+/* 건강 정보(민감정보)는 다른 동의와 따로 받는다. '운동할 때 주의할 부위'를 적었을 때만 이 칸이 나오고, 그 항목을 비우면 칸도 동의도 사라진다 */
+const HEALTH = AGREES.find(a => a.box.id === 'agreeBoxH');
+function syncHealth() {
+  const need = el.note.value.trim() !== '';
+  if (HEALTH.box.hidden === !need) return;
+  HEALTH.box.hidden = !need; clearAgree(HEALTH); warnRead(); check3();
+}
 AGREES.forEach(a => {
   a.chk.addEventListener('change', check3);
   a.chk.addEventListener('click', e => { if (!a.read) { e.preventDefault(); a.box.classList.add('warn'); warnRead(); } });
@@ -773,7 +793,7 @@ $('#submit').addEventListener('click', () => {
   S.busy = true;
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>신청하는 중…';
   const data = { name: el.name.value.trim(), phone: el.phone.value, birth: Number(el.birth.value), classId: S.cls, level: S.level,
-                 note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '', agree: agreed() };
+                 note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '' && HEALTH.chk.checked, agree: agreed() };
   api('submit', data).then(res => {
     if (res && res.ok) {
       if (FB) mirror(data);
@@ -884,7 +904,7 @@ $('#home').addEventListener('click', () => {
   document.querySelectorAll('#s2 input').forEach(i => { i.checked = false; });
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
   Object.assign(S, { cls: null, auto: false, level: null, phoneTouched: false });
-  AGREES.forEach(a => { a.chk.checked = false; a.read = false; a.box.classList.remove('warn'); showTerms(a, false); }); warnRead();
+  AGREES.forEach(clearAgree); HEALTH.box.hidden = true; warnRead();
   check1(); paintClasses(); check2(); check3();
   refresh().catch(() => {});
   go('s-intro', true);
