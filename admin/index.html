@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205093519">
+<meta name="build" content="20261205094904">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -136,7 +136,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .links{margin-top:14px;display:flex;gap:8px}
 .links a,.links button{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
 .links a.call{background:var(--blue);color:var(--bone)}
-.links a.sms,.links a.mail,.links button{border:1px solid var(--line);background:none;cursor:pointer}
+.links a.mail,.links button{border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
 .empty{padding:44px 0 20px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft);text-wrap:balance}
 .empty .disp{display:block;margin-bottom:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:44px;line-height:1;color:var(--blue)}
 .demo{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;padding:3px 12px 4px;border-radius:0 0 8px 8px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:11px;white-space:nowrap}
@@ -171,11 +171,17 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .mtitle{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:19px;line-height:1.35}
 .mdesc{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
 .mfield{margin-top:24px}
-.mfield label{display:block;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500}
+.mfield label,.mlabel{display:block;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500}
+.mfield+.mfield{margin-top:20px}
+/* 문자 샘플: 누르면 문자 내용이 채워진다 */
+.msamples{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.msamples button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.msamples button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bone)}
 .mfield textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font:16px/1.55 'Noto Sans KR',sans-serif;color:inherit;resize:none;-webkit-appearance:none;appearance:none}
 .mfield textarea::placeholder{color:rgba(24,56,216,.45)}
 .mfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
-.mtools{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mtools{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.mins{display:flex;gap:8px}
 .mtools button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
 .mhint{margin-top:10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;color:var(--soft);text-wrap:pretty}
 .mhint b{font-weight:700;color:var(--blue)}
@@ -274,29 +280,33 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   </section>
 </main>
 
-<!-- ───────── 전체 문자 보내기 ───────── -->
+<!-- ───────── 문자 보내기 (전체 · 한 명) ───────── -->
 <main class="app" id="sms" hidden>
   <section class="list msg" aria-labelledby="m-title">
-    <div class="mcol">
+    <div class="mcol" id="m-main">
     <div class="mhead">
       <button class="mback" id="m-back" type="button" aria-label="신청 현황으로 돌아가기"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="mono">Message</span>
     </div>
     <div class="mrule"></div>
-    <p class="mdisp" aria-hidden="true">To everyone</p>
+    <p class="mdisp" id="m-disp" aria-hidden="true">To everyone</p>
     <h1 class="mtitle" id="m-title">전체 문자 보내기</h1>
-    <p class="mdesc"><b id="m-target" style="font-weight:700;color:var(--blue)"></b> 내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.</p>
+    <p class="mdesc"><b id="m-target" style="font-weight:700;color:var(--blue)"></b> <span id="m-desc"></span></p>
+    <div class="mfield" id="m-samplebox" hidden>
+      <span class="mlabel" id="m-samplelabel">샘플</span>
+      <div class="msamples" id="m-samples" role="group" aria-labelledby="m-samplelabel"></div>
+    </div>
     <div class="mfield">
       <label for="m-text">문자 내용</label>
       <textarea id="m-text" rows="5" placeholder="예: !회원님!, 내일 수업에서 뵙겠습니다."></textarea>
-      <div class="mtools"><button type="button" id="m-token">!회원님! 넣기</button><span class="mono" id="m-len"></span></div>
-      <p class="mhint"><b>!회원님!</b> 이라고 쓴 자리에는 ‘홍길동님’처럼 받는 사람 이름이 들어가요.</p>
+      <div class="mtools"><span class="mins"><button type="button" id="m-token">!회원님! 넣기</button><button type="button" id="m-token2">!수업! 넣기</button></span><span class="mono" id="m-len"></span></div>
+      <p class="mhint"><b>!회원님!</b> 자리에는 ‘홍길동님’처럼 받는 사람 이름이, <b>!수업!</b> 자리에는 그 사람이 신청한 수업의 날짜·시간·이름이 들어가요.</p>
     </div>
-    <div class="bar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
+    <div class="bar" id="m-pvbar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
     <p class="bubble" id="m-preview"></p>
     </div>
-    <div class="mcol">
-    <div class="bar"><h2 class="mono">Recipients</h2><span class="mono" id="m-count"></span></div>
+    <div class="mcol" id="m-side">
+    <div class="bar" id="m-rbar"><h2 class="mono">Recipients</h2><span class="mono" id="m-count"></span></div>
     <ol class="rows" id="m-rows"></ol>
     <button class="mreset" id="m-reset" type="button" hidden>보냄 표시 모두 지우기</button>
     </div>
@@ -337,7 +347,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <p class="err" id="g-err" role="alert" hidden></p>
 </main>
 
-<script src="../config.js?v=20261205n"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="../config.js?v=20261205o"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
 /* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
    (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
@@ -493,7 +503,9 @@ function paint() {
       if (r.note) add('Note', el('p', 'note', r.note));
       const links = el('div', 'links'), tel = r.phone.replace(/\D/g, '');
       const a = (cls, href, text) => { const n = el('a', cls, text); n.href = href; links.append(n); };
-      a('call', 'tel:' + tel, '전화'); a('sms', 'sms:' + tel, '문자'); if (r.email) a('mail', 'mailto:' + r.email, '메일');
+      a('call', 'tel:' + tel, '전화');
+      const sm = el('button', null, '문자'); sm.type = 'button'; sm.setAttribute('aria-label', r.name + '님에게 문자 쓰기'); sm.addEventListener('click', () => compose(r)); links.append(sm);   // 문자 작성 화면으로
+      if (r.email) a('mail', 'mailto:' + r.email, '메일');
       const vc = el('button', null, '연락처'); vc.type = 'button'; vc.setAttribute('aria-label', r.name + ' 연락처에 저장'); vc.addEventListener('click', () => saveContacts([r], r.name)); links.append(vc);
       // 확정: 관리자가 직접 바꾼다. 신청하면 '확정 대기'로 시작
       const okrow = el('div', 'okrow'), ob = el('button', r.ok ? 'undo' : null, busyId === r.id ? '바꾸는 중…' : r.ok ? '확정 취소' : '확정하기'); ob.type = 'button'; ob.disabled = busyId === r.id;
@@ -526,7 +538,7 @@ setInterval(() => { if (ROWS && VIEW === 'app' && !busyId) render(); purge(); },
 /* 새 버전이 올라오면 스스로 다시 연다. 예전 화면을 계속 열어 두면 새로 생긴 기능(예: 확정 여부를 예약 조회에 반영)이 빠진 채로 동작하기 때문 */
 const BUILD = (document.querySelector('meta[name="build"]') || {}).content || '';
 async function fresh() {
-  if (demo || !BUILD || BUILD === 'dev' || document.hidden || !ROWS || busyId || (VIEW === 'set' && DIRTY)) return;
+  if (demo || !BUILD || BUILD === 'dev' || document.hidden || !ROWS || busyId || (VIEW === 'set' && DIRTY) || VIEW === 'sms') return;   // 문자를 쓰는 중에는 다시 열지 않는다
   try {
     const v = (await (await fetch('../version.txt?b=' + Date.now(), { cache: 'no-store' })).text()).trim();
     let seen = ''; try { seen = sessionStorage.getItem('mb-build') || ''; } catch (e) {}
@@ -557,38 +569,78 @@ function saveContacts(rows, name) {
 }
 $('#vcf-all').addEventListener('click', () => { const rows = scope(); if (rows.length) saveContacts(rows.slice().reverse(), 'MENS BARRE 신청자 ' + rows.length + '명'); });
 
-/* ---------- 전체 문자 보내기 ----------
-   웹페이지가 문자를 직접 보낼 수는 없어서, 받는 사람·내용이 채워진 문자 앱 창을 한 명씩 열어 준다(전송은 문자 앱에서).
-   내용 안의 !회원님! 은 받는 사람마다 "이름님"으로 바뀐다. 쓰던 내용과 보냄 표시는 이 기기에만 잠깐 적어 둔다(신청번호만, 연락처는 저장 안 함). */
-const TOKEN = '!회원님!';
+/* ---------- 문자 보내기 (전체 · 한 명) ----------
+   웹페이지가 문자를 직접 보낼 수는 없어서, 받는 사람·내용이 채워진 문자 앱 창을 열어 준다(전송은 문자 앱에서).
+   · 전체: 한 명씩 차례로 연다. 쓰던 내용과 보냄 표시는 이 기기에만 잠깐 적어 둔다(신청번호만, 연락처는 저장 안 함).
+   · 한 명: 신청자 목록의 '문자' 버튼으로 연다. 열 때마다 빈 칸에서 시작한다(지난번 내용이 엉뚱한 사람에게 가지 않게).
+   내용 안의 !회원님! 은 받는 사람마다 "이름님"으로, !수업! 은 그 사람이 신청한 수업(날짜·시간·이름)으로 바뀐다.
+   샘플(config.js의 samples)을 누르면 내용이 채워진다. {강좌} {수업비} {계좌} {장소} {문의}는 채울 때 info 값으로 바뀐다. */
+const TOKEN = '!회원님!', TOKEN2 = '!수업!';
 const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
-const M = { text: '', sent: new Set(), skip: new Set() };
+const M = { text: '', sent: new Set(), skip: new Set(), one: null, oneText: '' };   // one: 한 명에게 보낼 때 그 신청의 id
 try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
 const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
-const fill = r => M.text.split(TOKEN).join(r.name.trim() + '님');
+const body = () => M.one ? M.oneText : M.text;
+const setBody = t => { if (M.one) M.oneText = t; else { M.text = t; keep(); } };
+const clsText = r => { const k = allClasses().find(x => x.id === r.classId); return (k ? [k.when, k.name] : [r.cls]).filter(Boolean).join(' ').replace(/[–—]/g, '~'); };   // 문자에서 깨지지 않게 – 대신 ~
+const fill = r => body().split(TOKEN).join(r.name.trim() + '님').split(TOKEN2).join(clsText(r));
 const smsHref = r => 'sms:' + r.phone.replace(/\D/g, '') + '?&body=' + encodeURIComponent(fill(r));
 const bytes = t => { let n = 0; for (const ch of t) n += ch.codePointAt(0) > 127 ? 2 : 1; return n; };     // 통신사 기준(한글 2byte)
-function link(a, r, ok) {                                       // 문자 앱을 여는 링크. 누르면 '보냄'으로 표시
+const SAMPLES = (function () {
+  const c = MB.info || {}, a = c.account || {};
+  const v = { '강좌': c.title, '수업비': c.fee, '계좌': a.number ? [a.bank, a.number].filter(Boolean).join(' ') + (a.holder ? ' (' + a.holder + ')' : '') : '', '장소': String(c.place || '').replace(/\s*\n\s*/g, ' '), '문의': c.contact };
+  const keys = line => (line.match(/\{[^}]+\}/g) || []).map(m => m.slice(1, -1)).filter(k => k in v);
+  const put = t => String(t || '').split('\n').filter(line => keys(line).every(k => v[k]))        // 값이 비어 있는 항목의 줄은 뺀다
+    .map(line => line.replace(/\{([^}]+)\}/g, (m, k) => k in v ? v[k] : m)).join('\n').trim();
+  return (MB.samples || []).map(x => ({ name: String(x.name || '').trim(), text: put(x.text) })).filter(x => x.name && x.text);
+})();
+const sampleBtns = SAMPLES.map(x => {
+  const b = el('button', null, x.name); b.type = 'button';
+  b.addEventListener('click', () => {
+    const cur = body().trim();                                  // 직접 쓴 내용이 있으면 지우기 전에 물어본다
+    if (cur && !SAMPLES.some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;
+    setBody(x.text); $('#m-text').value = x.text; grow(); paintSms();
+  });
+  $('#m-samples').append(b); return b;
+});
+$('#m-samplebox').hidden = !SAMPLES.length;
+function grow() {                                               // 내용이 길면 입력 칸도 같이 길어진다
+  const t = $('#m-text'); t.style.height = 'auto';
+  t.style.height = Math.max(t.scrollHeight + t.offsetHeight - t.clientHeight, 0) + 'px';
+}
+function link(a, r, ok) {                                       // 문자 앱을 여는 링크. 전체 보내기에서는 누르면 '보냄'으로 표시
   a.setAttribute('aria-disabled', String(!ok));
   if (!ok) { a.removeAttribute('href'); a.onclick = null; return; }
   a.href = demo ? '#' : smsHref(r);
-  a.onclick = e => { if (demo) e.preventDefault(); setTimeout(() => { M.sent.add(r.no); keep(); paintSms(); }, demo ? 0 : 700); };
+  a.onclick = e => { if (demo) e.preventDefault(); if (M.one) return; setTimeout(() => { M.sent.add(r.no); keep(); paintSms(); }, demo ? 0 : 700); };
 }
 function paintSms() {
   if (!ROWS) return;
-  const all = scope().slice().reverse();                        // 지금 보고 있는 수업의 신청자, 신청한 순서대로
+  const one = M.one ? ROWS.find(r => r.id === M.one) : null;
+  if (M.one && !one) { M.one = null; view('app'); return; }      // 쓰는 사이에 그 신청이 취소됐다
+  const all = one ? [one] : scope().slice().reverse();          // 전체: 지금 보고 있는 수업의 신청자, 신청한 순서대로
   const cls = allClasses(), cur = cls.find(k => k.id === FILTER);
-  $('#m-target').textContent = cls.length > 1 ? (cur ? cur.when + ' ' + cur.name : '전체 수업') + ' 신청자 ' + all.length + '명에게 보내요.' : '';
-  const on = all.filter(r => !M.skip.has(r.no)), todo = on.filter(r => !M.sent.has(r.no)), has = M.text.trim().length > 0;
+  $('#m-disp').textContent = one ? 'To one' : 'To everyone';
+  $('#m-title').textContent = one ? one.name.trim() + '님에게 문자 보내기' : '전체 문자 보내기';
+  $('#m-target').textContent = !one && cls.length > 1 ? (cur ? cur.when + ' ' + cur.name : '전체 수업') + ' 신청자 ' + all.length + '명에게 보내요.' : '';
+  $('#m-desc').textContent = one ? '내 휴대폰의 문자 앱이 받는 사람 번호와 내용이 채워진 채로 열려요. 전송만 눌러 주세요.'
+    : '내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.';
+  const text = body().trim(), has = text.length > 0;
+  sampleBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(text === SAMPLES[i].text)));
+  const on = one ? all : all.filter(r => !M.skip.has(r.no)), todo = one ? all : on.filter(r => !M.sent.has(r.no));
   const longest = on.reduce((m, r) => Math.max(m, bytes(fill(r))), 0);
   $('#m-len').textContent = !has || !on.length ? '' : longest <= 90 ? 'SMS · ' + longest + ' / 90 byte' : 'LMS · ' + longest + ' byte';
-  const pv = todo[0] || on[0], pre = $('#m-preview');
+  const pv = todo[0] || on[0], pre = $('#m-preview'), pvbar = $('#m-pvbar');
   $('#m-who').textContent = has && pv ? 'To ' + pv.name : '';
   pre.textContent = has && pv ? fill(pv) : '문자 내용을 쓰면 받는 사람에게 어떻게 보이는지 여기에 나와요.';
   pre.classList.toggle('ghost', !(has && pv));
+  // 한 명일 때는 받는 사람 목록이 없으니, 넓은 화면의 오른쪽 단에 미리보기를 둔다
+  const home = one ? $('#m-side') : $('#m-main');
+  if (pvbar.parentNode !== home) { if (one) home.prepend(pvbar, pre); else home.append(pvbar, pre); }
+  $('#m-rbar').hidden = $('#m-rows').hidden = !!one;
   $('#m-count').textContent = (on.length - todo.length) + ' / ' + on.length + ' sent';
   const list = $('#m-rows'); list.textContent = '';
-  all.forEach(r => {
+  if (!one) all.forEach(r => {
     const off = M.skip.has(r.no), done = M.sent.has(r.no), li = el('li', 'mrow' + (off ? ' off' : ''));
     const pick = el('button', 'pick'); pick.type = 'button'; pick.setAttribute('aria-pressed', String(!off)); pick.setAttribute('aria-label', r.name + ' 받는 사람에 포함'); pick.innerHTML = CHECK;
     pick.addEventListener('click', () => { if (off) M.skip.delete(r.no); else M.skip.add(r.no); keep(); paintSms(); });
@@ -601,23 +653,29 @@ function paintSms() {
     } else { const a = el('a', 'go1', '보내기'); a.setAttribute('role', 'button'); link(a, r, has); li.append(a); }
     list.append(li);
   });
-  $('#m-reset').hidden = !on.some(r => M.sent.has(r.no));
-  const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note');
+  $('#m-reset').hidden = !!one || !on.some(r => M.sent.has(r.no));
+  const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note'), empty = SAMPLES.length ? '샘플을 고르거나 내용을 써 주세요' : '문자 내용을 먼저 써 주세요';
+  const sendNote = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요';
   if (!on.length) { link(next, null, false); label.textContent = '받는 사람을 골라 주세요'; note.textContent = ''; }
-  else if (!has) { link(next, null, false); label.textContent = '문자 내용을 먼저 써 주세요'; note.textContent = ''; }
+  else if (!has) { link(next, null, false); label.textContent = empty; note.textContent = ''; }
+  else if (one) { link(next, one, true); label.textContent = one.name.trim() + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : '.'); }
   else if (!todo.length) { link(next, null, false); label.textContent = on.length + '명 모두 보냈어요'; note.textContent = '다시 보내려면 이름 옆의 ‘보냄’을 눌러 되돌려 주세요.'; }
-  else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요 · ' + (on.length - todo.length) + ' / ' + on.length + '명'; }
+  else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : ' · ' + (on.length - todo.length) + ' / ' + on.length + '명'); }
 }
-function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = M.text; paintSms(); } if (v === 'set') { draft(); paintSet(); } }
-$('#sms-open').addEventListener('click', () => view('sms'));
+function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
+function compose(r) { M.one = r.id; M.oneText = ''; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
+$('#sms-open').addEventListener('click', () => { M.one = null; view('sms'); });
 $('#m-back').addEventListener('click', () => view('app'));
-$('#m-text').addEventListener('input', e => { M.text = e.target.value; keep(); paintSms(); });
-$('#m-token').addEventListener('click', () => {
+$('#m-text').addEventListener('input', e => { setBody(e.target.value); grow(); paintSms(); });
+const insert = tok => {                                         // 커서 자리에 !회원님! · !수업! 넣기
   const t = $('#m-text'), a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
-  t.value = t.value.slice(0, a) + TOKEN + t.value.slice(b); t.focus(); t.setSelectionRange(a + TOKEN.length, a + TOKEN.length);
-  M.text = t.value; keep(); paintSms();
-});
+  t.value = t.value.slice(0, a) + tok + t.value.slice(b); t.focus(); t.setSelectionRange(a + tok.length, a + tok.length);
+  setBody(t.value); grow(); paintSms();
+};
+$('#m-token').addEventListener('click', () => insert(TOKEN));
+$('#m-token2').addEventListener('click', () => insert(TOKEN2));
 $('#m-reset').addEventListener('click', () => { M.sent.clear(); keep(); paintSms(); });
+addEventListener('resize', () => { if (VIEW === 'sms') grow(); });
 
 /* ---------- 수업 설정 ----------
    수업마다 이름·날짜·시간·정원·신청 받기를 정한다. 저장하면 Firestore의 public/config에 들어가고, 신청 페이지와 서버 규칙(정원)이 그 값을 쓴다.
