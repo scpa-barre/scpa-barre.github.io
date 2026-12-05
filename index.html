@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205092948">
+<meta name="build" content="20261205093519">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +79,7 @@ button,input,textarea{font:inherit;color:inherit}
   .lock .barre{animation:wipe .8s .4s cubic-bezier(.6,0,.2,1) both}
   @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
   .lines{min-width:0;text-wrap:wrap}.lines>span{display:block;white-space:nowrap}.lines.wrap>span{white-space:normal}   /* 줄을 정해 둔 값(주소, 수업 이름·일시): 한 줄은 끝까지 채워 쓰고 중간에 끊지 않는다 */
+  .tap{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 주소: 누르면 네이버 지도에서 열기 */
   .intro:empty{display:none}
   .intro{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.65;color:var(--soft);text-wrap:pretty}
   .info{margin-top:30px;border-top:1px solid var(--line)}
@@ -98,7 +99,7 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="row" data-row="instructor"><dt class="mono">Instructor</dt><dd data-c="instructor">…</dd></div>
       <div class="row" data-row="period"><dt class="mono">Date</dt><dd data-c="period">…</dd></div>
       <div class="row" data-row="schedule"><dt class="mono">Time</dt><dd data-c="schedule">…</dd></div>
-      <div class="row" data-row="place"><dt class="mono">Place</dt><dd data-c="place">…</dd></div>
+      <div class="row" data-row="place"><dt class="mono">Place</dt><dd id="iPlace" data-c="place">…</dd></div>
       <div class="row" data-row="fee"><dt class="mono">Fee</dt><dd data-c="fee">…</dd></div>
     </dl>
     <div class="foot">
@@ -319,7 +320,6 @@ button,input,textarea{font:inherit;color:inherit}
   .tk dd a{color:inherit;text-decoration:none}
   .tk #tName{font-weight:500}
   .tk #tAcc{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 누르면 계좌번호 복사 */
-  .tk .tap{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 누르면 네이버 지도에서 주소 열기 */
   .perf{height:0;margin:0 16px;border-top:2px dashed rgba(24,56,216,.45)}
   .notch{position:absolute;bottom:53px;width:22px;height:22px;border-radius:50%;background:var(--blue)}
   .notch.l{left:-11px}.notch.r{right:-11px}
@@ -803,10 +803,10 @@ function showTicket(t, found) {                                 // found: 예약
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, old); else old();
   });
 })();
-/* 티켓의 주소를 누르면 네이버 지도 앱에서 그 장소를 찾아 준다 (찾을 말: info.map, 비워 두면 주소 첫 줄).
+/* 주소(첫 화면 · 티켓)를 누르면 네이버 지도 앱에서 그 장소를 찾아 준다 (찾을 말: info.map, 비워 두면 주소 첫 줄).
    이 페이지는 스스로 다른 곳으로 넘어가지 않는다: 앱이 열리지 않았을 때만, 한 번 더 누르면 새 탭에 네이버 지도 웹을 연다 */
 (function () {
-  const dd = $('#tPlace'), word = String(INFO.map || String(INFO.place || '').split('\n')[0]).trim();
+  const spots = [$('#iPlace'), $('#tPlace')], word = String(INFO.map || String(INFO.place || '').split('\n')[0]).trim();
   if (!word) return;
   const q = encodeURIComponent(word), web = 'https://map.naver.com/p/search/' + q, me = encodeURIComponent(location.origin);
   const ua = navigator.userAgent, android = /Android/i.test(ua);
@@ -829,9 +829,11 @@ function showTicket(t, found) {                                 // found: 예약
     clearTimeout(hint);
     hint = setTimeout(() => { if (tried && !document.hidden) toast('지도 앱이 열리지 않으면 주소를 한 번 더 눌러 주세요.'); }, 3000);
   }
-  dd.classList.add('tap'); dd.setAttribute('role', 'link'); dd.tabIndex = 0; dd.title = '네이버 지도에서 보기';
-  dd.addEventListener('click', openMap);
-  dd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); openMap(); } });
+  spots.forEach(dd => {
+    dd.classList.add('tap'); dd.setAttribute('role', 'link'); dd.tabIndex = 0; dd.title = '네이버 지도에서 보기';
+    dd.addEventListener('click', openMap);
+    dd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); openMap(); } });
+  });
 })();
 const slot = c => c.start && c.end ? c.start + '–' + c.end : c.start || '';       // 티켓에 쓰는 시간: 13:00–13:50
 const q = { name: $('#qname'), phone: $('#qphone') };
