@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205102147">
+<meta name="build" content="20261205103801">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -185,7 +185,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .msave button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
 .msave button.on{background:var(--blue);border-color:var(--blue);color:var(--bone)}
 .msave button:disabled{opacity:.4;cursor:default}
-.msaved{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
+.msaved{margin-left:auto;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
 .mfield textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font:16px/1.55 'Noto Sans KR',sans-serif;color:inherit;resize:none;-webkit-appearance:none;appearance:none}
 .mfield textarea::placeholder{color:rgba(24,56,216,.45)}
 .mfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -304,7 +304,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
     <h1 class="mtitle" id="m-title">전체 문자 보내기</h1>
     <p class="mdesc"><b id="m-target" style="font-weight:700;color:var(--blue)"></b> <span id="m-desc"></span></p>
     <div class="mfield">
-      <div class="mlrow"><span class="mlabel" id="m-samplelabel">샘플</span><button type="button" class="medit" id="m-edit" aria-pressed="false">편집</button></div>
+      <div class="mlrow"><span class="mlabel" id="m-samplelabel">샘플</span><span class="msaved" id="m-saved" role="status"></span><button type="button" class="medit" id="m-edit" aria-pressed="false">편집</button></div>
       <div class="msamples" id="m-samples" role="group" aria-labelledby="m-samplelabel"></div>
     </div>
     <div class="mfield">
@@ -312,7 +312,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
       <textarea id="m-text" rows="5" placeholder="예: !회원님!, 내일 수업에서 뵙겠습니다."></textarea>
       <div class="mtools"><span class="mins"><button type="button" id="m-token">!회원님! 넣기</button><button type="button" id="m-token2">!수업! 넣기</button></span><span class="mono" id="m-len"></span></div>
       <p class="mhint"><b>!회원님!</b> 자리에는 ‘홍길동님’처럼 받는 사람 이름이, <b>!수업!</b> 자리에는 그 사람이 신청한 수업의 날짜·시간·이름이 들어가요.</p>
-      <div class="msave" id="m-save" hidden><button type="button" class="on" id="m-save-this"></button><button type="button" id="m-save-new">새 샘플로 저장</button><button type="button" id="m-del">샘플 삭제</button><span class="msaved" id="m-saved" role="status"></span></div>
+      <div class="msave" id="m-save" hidden><button type="button" class="on" id="m-save-this"></button><button type="button" id="m-save-new">새 샘플로 저장</button><button type="button" id="m-del">샘플 삭제</button></div>
     </div>
     <div class="bar" id="m-pvbar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
     <p class="bubble" id="m-preview"></p>
@@ -621,21 +621,35 @@ let SAVED = null, canSave = demo;                               // 관리자 페
 let saveSamples = async list => { setSaved(list); };            // 저장(로그인하면 실제 저장으로 바뀜)
 const samples = () => SAVED && SAVED.length ? SAVED : DEFAULTS;
 function setSaved(list) { SAVED = list == null ? null : cleanList(list); if (VIEW === 'sms') paintSms(); }
-function choose(x) {                                            // 샘플 고르기
-  const cur = body().trim();                                    // 직접 쓴 내용이 있으면 지우기 전에 물어본다
-  if (cur && !samples().some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;
+const edited = () => {                                           // 편집 중에 고쳐 놓고 아직 저장하지 않은 샘플 (없으면 null)
+  const text = body().trim(), cur = samples().find(x => x.name === pick());
+  return M.edit && cur && text && text !== cur.text ? { name: cur.name, list: samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x) } : null;
+};
+async function choose(x) {                                      // 샘플 고르기
+  const cur = body().trim(), e = edited();
+  if (e) {                                                      // 편집 중: 고친 내용을 저장할지 묻는다
+    if (confirm('‘' + e.name + '’ 샘플을 고친 내용으로 저장할까요?\n취소를 누르면 저장하지 않고 넘어가요.') && !(await store(e.list, '‘' + e.name + '’ 샘플을 저장했어요.'))) return;
+    x = samples().find(y => y.name === x.name) || x;
+  } else if (cur && !samples().some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;   // 직접 쓴 내용이 있으면 지우기 전에 물어본다
   setBody(x.text); setPick(x.name); $('#m-text').value = x.text; grow(); paintSms();
 }
 let saving = false, savedT;
 async function store(list, msg, after) {                        // 샘플 목록 저장
   saving = true; paintSms();
+  let ok = false;
   try {
-    list = cleanList(list); await saveSamples(list); setSaved(list); if (after) after();
-    $('#m-saved').textContent = msg; clearTimeout(savedT); savedT = setTimeout(() => { $('#m-saved').textContent = ''; }, 2500);
+    list = cleanList(list); await saveSamples(list); setSaved(list); if (after) after(); ok = true;
+    $('#m-saved').textContent = msg; clearTimeout(savedT); savedT = setTimeout(() => { $('#m-saved').textContent = ''; }, 3000);
   } catch (e) { alert('저장하지 못했어요. 잠시 후 다시 눌러 주세요.'); }
   saving = false; paintSms();
+  return ok;
 }
-$('#m-edit').addEventListener('click', () => { M.edit = !M.edit; paintSms(); });
+$('#m-edit').addEventListener('click', async () => {             // 편집 ↔ 완료. 완료: 고친 내용이 있으면 그 샘플에 저장하고 닫는다
+  if (!M.edit) { M.edit = true; paintSms(); return; }
+  const e = edited();
+  if (e && !(await store(e.list, '‘' + e.name + '’ 샘플을 저장했어요.'))) return;   // 저장하지 못했으면 편집을 닫지 않는다
+  M.edit = false; paintSms();
+});
 $('#m-save-this').addEventListener('click', () => {
   const text = body().trim(), cur = samples().find(x => x.name === pick());
   if (cur && text) store(samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x), '저장했어요.');
@@ -678,7 +692,7 @@ function paintSms() {
   const box = $('#m-samples'), smp = samples().find(x => x.name === pick()); box.textContent = '';
   samples().forEach(x => { const b = el('button', null, x.name); b.type = 'button'; b.setAttribute('aria-pressed', String(x === smp)); b.addEventListener('click', () => choose(x)); box.append(b); });
   if (!canSave) M.edit = false;
-  $('#m-edit').hidden = !canSave; $('#m-edit').textContent = M.edit ? '완료' : '편집'; $('#m-edit').setAttribute('aria-pressed', String(M.edit));
+  $('#m-edit').hidden = !canSave; $('#m-edit').disabled = saving; $('#m-edit').textContent = saving ? '저장하는 중…' : M.edit ? '완료' : '편집'; $('#m-edit').setAttribute('aria-pressed', String(M.edit));
   $('#m-save').hidden = !M.edit;
   const sThis = $('#m-save-this'), sNew = $('#m-save-new'), del = $('#m-del');
   sThis.hidden = del.hidden = !smp; sThis.textContent = saving ? '저장하는 중…' : smp ? '‘' + smp.name + '’에 저장' : '';
@@ -731,7 +745,11 @@ function paintSms() {
 function view(v) { VIEW = v; M.edit = false; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
 function compose(r) { M.one = r.id; M.oneText = ''; M.onePick = null; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
 $('#sms-open').addEventListener('click', () => { M.one = null; view('sms'); });
-$('#m-back').addEventListener('click', () => view('app'));
+$('#m-back').addEventListener('click', async () => {
+  const e = edited();
+  if (e && confirm('‘' + e.name + '’ 샘플을 고친 내용으로 저장할까요?\n취소를 누르면 저장하지 않고 나가요.') && !(await store(e.list, ''))) return;
+  view('app');
+});
 $('#m-text').addEventListener('input', e => { setBody(e.target.value); grow(); paintSms(); });
 const insert = tok => {                                         // 커서 자리에 !회원님! · !수업! 넣기
   const t = $('#m-text'), a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
