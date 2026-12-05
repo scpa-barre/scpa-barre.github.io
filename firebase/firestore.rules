@@ -21,6 +21,16 @@ service cloud.firestore {
       return c.get('closed', false) == false
         && (c.get('deadline', null) == null || request.time < c.deadline);
     }
+    // 수업이 시작하면 그 수업은 신청을 받지 않음 (수업 설정의 날짜·시작 시각은 한국 시간 → 9시간을 빼서 UTC로 비교)
+    // 날짜·시각이 형식대로 들어 있지 않은 수업은 이 검사를 하지 않음
+    function notBegun(k) {
+      return !(k.get('date', '') is string && k.get('start', '') is string
+               && k.get('date', '').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+               && k.get('start', '').matches('^[0-9]{2}:[0-9]{2}$'))
+        || request.time < ((timestamp.date(int(k.date[0:4]), int(k.date[5:7]), int(k.date[8:10]))
+                            + duration.time(int(k.start[0:2]), int(k.start[3:5]), 0, 0))
+                           - duration.value(9, 'h'));
+    }
 
     // 신청 내용 검사
     function validApp(d, appId, c) {
@@ -50,6 +60,7 @@ service cloud.firestore {
       let g = guardNext();
       return isOpen(c)
         && validApp(d, appId, c)
+        && notBegun(c.classes[d.classId])
         && next.seq == now.seq + 1
         && d.seq == next.seq
         && g.seq == next.seq
