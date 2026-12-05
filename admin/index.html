@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205102031">
+<meta name="build" content="20261205102147">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -719,8 +719,8 @@ function paintSms() {
   else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : ' · ' + (on.length - todo.length) + ' / ' + on.length + '명'); }
   // 단축어로 한 번에: 아직 안 보낸 사람 모두에게. 단축어는 { list: [{ to: 번호, text: 내용 }] } 를 받아 한 명씩 보낸다
   const allBtn = $('#m-all'), SC = String(MB.shortcut || '').trim();
-  allBtn.hidden = !(SC && APPLE && !one && has && todo.length > 1);
-  allBtn.textContent = '단축어로 ' + todo.length + '명에게 한 번에 보내기';
+  allBtn.hidden = !(SC && APPLE && !one && has && todo.length > 0);
+  allBtn.textContent = todo.length > 1 ? '단축어로 ' + todo.length + '명에게 한 번에 보내기' : '단축어로 바로 보내기';   // 한 명일 때도 보인다(단축어를 시험해 볼 수 있게)
   allBtn.onclick = () => {
     if (!confirm(todo.length + '명에게 지금 문자를 보내요.\n단축어는 확인 창 없이 바로 전송하니, 내용과 받는 사람을 확인한 뒤 눌러 주세요.')) return;
     const data = JSON.stringify({ list: todo.map(r => ({ to: r.phone.replace(/\D/g, ''), text: fill(r) })) });
