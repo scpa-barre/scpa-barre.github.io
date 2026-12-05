@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205103801">
+<meta name="build" content="20261205105414">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -33,7 +33,7 @@ a{color:inherit}
 /* 태블릿·PC: 폰용 화면을 폭에 맞춰 통째로 키운다(--fit은 아래 스크립트가 계산) */
 /* 화면 크기에 맞춤 — 전체를 --fit 배율로 키우고(아래 스크립트가 계산), 화면 색은 끝까지 채운다.
    세로로 긴 화면: 한 단을 화면 폭에 맞춤 · 가로로 넓은 화면(body.wide): 왼쪽 현황, 오른쪽 목록의 두 단 */
-.app,.deny{zoom:var(--fit,1)}
+.app,.deny,.askbox{zoom:var(--fit,1)}
 .app{max-width:none;min-height:calc(100dvh / var(--fit,1))}
 .deny{max-width:560px;margin:0 auto;min-height:calc(100dvh / var(--fit,1))}
 /* 화면 바탕색 = 홈 화면 앱·Safari에서 맨 위 상태 표시줄 띠의 색. 현황·로그인 화면은 파랑, 문자 화면은 밝은 색 */
@@ -161,6 +161,15 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .purged{margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+/* ── 묻는 창 (예: 확정한 뒤 알림 문자를 보낼지) ── */
+.ask{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,24,112,.5)}
+.ask[hidden]{display:none}
+.askbox{width:100%;max-width:340px;padding:26px 22px 20px;background:var(--bone);color:var(--blue);box-shadow:0 30px 60px -20px rgba(4,12,80,.7)}
+.askt{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.45;word-break:keep-all}
+.askd{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;color:var(--soft)}
+.askb{margin-top:22px;display:flex;gap:8px}
+.askb button{flex:1;height:48px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:15px;font-weight:500;cursor:pointer}
+.askb button.on{background:var(--blue);border-color:var(--blue);color:var(--bone);font-weight:700}
 /* ── 전체 문자 보내기 ── */
 #sms{display:flex;flex-direction:column}
 .msg{flex:1;padding-top:14px}
@@ -177,14 +186,10 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .msamples{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .msamples button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
 .msamples button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bone)}
-/* 샘플 편집: '편집'을 누르면 문자 내용 아래에 저장·삭제 버튼이 나온다 */
+/* 샘플 저장: '샘플' 줄 오른쪽의 '저장' — 고른 샘플을 지금 내용으로 바꾼다(고른 샘플이 없으면 새 샘플로) */
 .mlrow{display:flex;justify-content:space-between;align-items:center}
-.medit{margin:-8px 0;padding:8px 0 8px 14px;border:0;background:none;color:var(--soft);font-family:'Noto Sans KR',sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.msave{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.msave[hidden]{display:none}
-.msave button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
-.msave button.on{background:var(--blue);border-color:var(--blue);color:var(--bone)}
-.msave button:disabled{opacity:.4;cursor:default}
+.medit{margin:-8px 0;padding:8px 0 8px 14px;border:0;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.medit:disabled{opacity:.35;cursor:default}
 .msaved{margin-left:auto;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
 .mfield textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font:16px/1.55 'Noto Sans KR',sans-serif;color:inherit;resize:none;-webkit-appearance:none;appearance:none}
 .mfield textarea::placeholder{color:rgba(24,56,216,.45)}
@@ -304,7 +309,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
     <h1 class="mtitle" id="m-title">전체 문자 보내기</h1>
     <p class="mdesc"><b id="m-target" style="font-weight:700;color:var(--blue)"></b> <span id="m-desc"></span></p>
     <div class="mfield">
-      <div class="mlrow"><span class="mlabel" id="m-samplelabel">샘플</span><span class="msaved" id="m-saved" role="status"></span><button type="button" class="medit" id="m-edit" aria-pressed="false">편집</button></div>
+      <div class="mlrow"><span class="mlabel" id="m-samplelabel">샘플</span><span class="msaved" id="m-saved" role="status"></span><button type="button" class="medit" id="m-keep" hidden>저장</button></div>
       <div class="msamples" id="m-samples" role="group" aria-labelledby="m-samplelabel"></div>
     </div>
     <div class="mfield">
@@ -312,7 +317,6 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
       <textarea id="m-text" rows="5" placeholder="예: !회원님!, 내일 수업에서 뵙겠습니다."></textarea>
       <div class="mtools"><span class="mins"><button type="button" id="m-token">!회원님! 넣기</button><button type="button" id="m-token2">!수업! 넣기</button></span><span class="mono" id="m-len"></span></div>
       <p class="mhint"><b>!회원님!</b> 자리에는 ‘홍길동님’처럼 받는 사람 이름이, <b>!수업!</b> 자리에는 그 사람이 신청한 수업의 날짜·시간·이름이 들어가요.</p>
-      <div class="msave" id="m-save" hidden><button type="button" class="on" id="m-save-this"></button><button type="button" id="m-save-new">새 샘플로 저장</button><button type="button" id="m-del">샘플 삭제</button></div>
     </div>
     <div class="bar" id="m-pvbar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
     <p class="bubble" id="m-preview"></p>
@@ -358,6 +362,15 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <p class="mono who" id="g-who" hidden></p>
   <p class="err" id="g-err" role="alert" hidden></p>
 </main>
+
+<!-- ───────── 묻는 창 ───────── -->
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-t" hidden>
+  <div class="askbox">
+    <p class="askt" id="ask-t"></p>
+    <p class="askd" id="ask-d"></p>
+    <div class="askb"><button type="button" id="ask-no">아니오</button><button type="button" class="on" id="ask-yes">보내기</button></div>
+  </div>
+</div>
 
 <script src="../config.js?v=20261205q"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
@@ -524,7 +537,7 @@ function paint() {
       const vc = el('button', null, '연락처'); vc.type = 'button'; vc.setAttribute('aria-label', r.name + ' 연락처에 저장'); vc.addEventListener('click', () => saveContacts([r], r.name)); links.append(vc);
       // 확정: 관리자가 직접 바꾼다. 신청하면 '확정 대기'로 시작
       const okrow = el('div', 'okrow'), ob = el('button', r.ok ? 'undo' : null, busyId === r.id ? '바꾸는 중…' : r.ok ? '확정 취소' : '확정하기'); ob.type = 'button'; ob.disabled = busyId === r.id;
-      ob.addEventListener('click', () => confirmApp(r, !r.ok));
+      ob.addEventListener('click', async () => { const to = !r.ok; if ((await confirmApp(r, to)) && to) askConfirmSms(r); });   // 확정으로 바꾼 뒤: 알림 문자를 보낼지 묻는다
       okrow.append(el('span', null, r.ok ? '확정된 신청이에요.' : '아직 확정 전이에요.'), ob);
       // 신청 취소: 한 번 더 물어본 뒤 지워요 (자리도 하나 다시 열려요)
       const cut = el('div', 'cut' + (askId === r.id ? ' ask' : ''));
@@ -593,19 +606,20 @@ $('#vcf-all').addEventListener('click', () => { const rows = scope(); if (rows.l
    내용 안의 !회원님! 은 받는 사람마다 "이름님"으로, !수업! 은 그 사람이 신청한 수업(날짜·시간·이름)으로 바뀐다.
    · 한 번에: 아이폰의 '단축어' 앱에 만들어 둔 단축어(config.js의 shortcut)에 받는 사람·내용을 넘기면, 단축어가 한 명씩 차례로 전송한다.
    샘플을 누르면 내용이 채워진다. 기본 샘플은 config.js의 samples({강좌} {수업비} {계좌} {장소} {문의}는 info 값으로 바뀐다)이고,
-   '편집'에서 고쳐 저장하면 그때부터는 서버의 관리자 전용 칸(admin/samples)에 저장한 목록을 쓴다(어느 기기에서나 같은 샘플). */
+   내용을 고친 뒤 '샘플' 줄의 '저장'을 누르면 고른 샘플이 그 내용으로 바뀌고, 그때부터는 서버의 관리자 전용 칸(admin/samples)에 저장한 목록을 쓴다(어느 기기에서나 같은 샘플). */
 const TOKEN = '!회원님!', TOKEN2 = '!수업!';
 const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);   // '단축어' 앱이 있는 기기
 const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
-const M = { text: '', pick: null, sent: new Set(), skip: new Set(), one: null, oneText: '', onePick: null, edit: false };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름 · edit: 샘플 편집 중
+const M = { text: '', pick: null, sent: new Set(), skip: new Set(), one: null, oneText: '', onePick: null };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름
 try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.pick = d.p ? String(d.p) : null; M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
 const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, p: M.pick, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
 const body = () => M.one ? M.oneText : M.text;
-const setBody = t => { if (M.one) { M.oneText = t; if (!t.trim()) M.onePick = null; } else { M.text = t; if (!t.trim()) M.pick = null; keep(); } };
+const setBody = t => { if (M.one) M.oneText = t; else { M.text = t; keep(); } };
 const pick = () => M.one ? M.onePick : M.pick;
 const setPick = n => { if (M.one) M.onePick = n; else { M.pick = n; keep(); } };
 const clsText = r => { const k = allClasses().find(x => x.id === r.classId); return (k ? [k.when, k.name] : [r.cls]).filter(Boolean).join(' ').replace(/[–—]/g, '~'); };   // 문자에서 깨지지 않게 – 대신 ~
-const fill = r => body().split(TOKEN).join(r.name.trim() + '님').split(TOKEN2).join(clsText(r));
+const fillText = (t, r) => t.split(TOKEN).join(r.name.trim() + '님').split(TOKEN2).join(clsText(r));
+const fill = r => fillText(body(), r);
 const smsHref = r => 'sms:' + r.phone.replace(/\D/g, '') + '?&body=' + encodeURIComponent(fill(r));
 const bytes = t => { let n = 0; for (const ch of t) n += ch.codePointAt(0) > 127 ? 2 : 1; return n; };     // 통신사 기준(한글 2byte)
 const DEFAULTS = (function () {                                // 기본 샘플 (config.js)
@@ -621,16 +635,10 @@ let SAVED = null, canSave = demo;                               // 관리자 페
 let saveSamples = async list => { setSaved(list); };            // 저장(로그인하면 실제 저장으로 바뀜)
 const samples = () => SAVED && SAVED.length ? SAVED : DEFAULTS;
 function setSaved(list) { SAVED = list == null ? null : cleanList(list); if (VIEW === 'sms') paintSms(); }
-const edited = () => {                                           // 편집 중에 고쳐 놓고 아직 저장하지 않은 샘플 (없으면 null)
-  const text = body().trim(), cur = samples().find(x => x.name === pick());
-  return M.edit && cur && text && text !== cur.text ? { name: cur.name, list: samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x) } : null;
-};
-async function choose(x) {                                      // 샘플 고르기
-  const cur = body().trim(), e = edited();
-  if (e) {                                                      // 편집 중: 고친 내용을 저장할지 묻는다
-    if (confirm('‘' + e.name + '’ 샘플을 고친 내용으로 저장할까요?\n취소를 누르면 저장하지 않고 넘어가요.') && !(await store(e.list, '‘' + e.name + '’ 샘플을 저장했어요.'))) return;
-    x = samples().find(y => y.name === x.name) || x;
-  } else if (cur && !samples().some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;   // 직접 쓴 내용이 있으면 지우기 전에 물어본다
+function choose(x) {                                            // 샘플 고르기 (고른 샘플을 다시 누르면 고르기만 푼다)
+  if (x.name === pick()) { setPick(null); paintSms(); return; }
+  const cur = body().trim();                                    // 직접 쓴 내용이 있으면 지우기 전에 물어본다
+  if (cur && !samples().some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;
   setBody(x.text); setPick(x.name); $('#m-text').value = x.text; grow(); paintSms();
 }
 let saving = false, savedT;
@@ -644,28 +652,40 @@ async function store(list, msg, after) {                        // 샘플 목록
   saving = false; paintSms();
   return ok;
 }
-$('#m-edit').addEventListener('click', async () => {             // 편집 ↔ 완료. 완료: 고친 내용이 있으면 그 샘플에 저장하고 닫는다
-  if (!M.edit) { M.edit = true; paintSms(); return; }
-  const e = edited();
-  if (e && !(await store(e.list, '‘' + e.name + '’ 샘플을 저장했어요.'))) return;   // 저장하지 못했으면 편집을 닫지 않는다
-  M.edit = false; paintSms();
-});
-$('#m-save-this').addEventListener('click', () => {
+/* 저장: 고른 샘플이 있으면 지금 내용으로 바꾼다(내용을 다 지웠으면 그 샘플을 지울지 묻는다). 고른 샘플이 없으면 이름을 물어 새 샘플로 */
+$('#m-keep').addEventListener('click', () => {
   const text = body().trim(), cur = samples().find(x => x.name === pick());
-  if (cur && text) store(samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x), '저장했어요.');
-});
-$('#m-save-new').addEventListener('click', () => {
-  const text = body().trim(); if (!text) return;
+  if (cur && !text) { if (confirm('내용이 비어 있어요. ‘' + cur.name + '’ 샘플을 지울까요?')) store(samples().filter(x => x.name !== cur.name), '‘' + cur.name + '’ 샘플을 지웠어요.', () => setPick(null)); return; }
+  if (cur) { if (text !== cur.text) store(samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x), '‘' + cur.name + '’ 샘플을 저장했어요.'); return; }
+  if (!text) return;
   if (samples().length >= 12) { alert('샘플은 12개까지 만들 수 있어요. 안 쓰는 샘플을 지운 뒤 다시 눌러 주세요.'); return; }
-  const name = (prompt('새 샘플의 이름을 써 주세요. (예: 환불 안내)') || '').trim().slice(0, 14);
+  const name = (prompt('새 샘플로 저장해요. 샘플 이름을 써 주세요. (예: 환불 안내)') || '').trim().slice(0, 14);
   if (!name) return;
   if (samples().some(x => x.name === name)) { alert('같은 이름의 샘플이 이미 있어요.'); return; }
-  store(samples().concat([{ name: name, text: text }]), '새 샘플로 저장했어요.', () => setPick(name));
+  store(samples().concat([{ name: name, text: text }]), '‘' + name + '’ 샘플을 저장했어요.', () => setPick(name));
 });
-$('#m-del').addEventListener('click', () => {
-  const cur = samples().find(x => x.name === pick());
-  if (cur && confirm('‘' + cur.name + '’ 샘플을 지울까요?')) store(samples().filter(x => x.name !== cur.name), '지웠어요.', () => setPick(null));
-});
+/* 묻는 창: '보내기'를 누르면 onYes를 그 자리에서 실행한다(앱을 여는 동작은 누른 순간에 해야 막히지 않는다) */
+function ask(title, desc, onYes) {
+  const box = $('#ask'), end = () => { box.hidden = true; $('#ask-yes').onclick = $('#ask-no').onclick = box.onclick = null; document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') end(); };
+  $('#ask-t').textContent = title; $('#ask-d').textContent = desc || ''; $('#ask-d').hidden = !desc; box.hidden = false;
+  $('#ask-yes').onclick = () => { end(); onYes(); }; $('#ask-no').onclick = end;
+  box.onclick = e => { if (e.target === box) end(); };          // 바깥을 누르면 '아니오'
+  document.addEventListener('keydown', esc); $('#ask-yes').focus();
+}
+/* 확정으로 바꾼 뒤: '예약 확정' 샘플을 그 사람 이름·수업으로 채워 보낼지 묻는다.
+   보내기 → 단축어가 있는 기기(아이폰 등)는 단축어가 바로 전송, 그 밖의 기기는 내용이 채워진 문자 앱을 연다 */
+function askConfirmSms(r) {
+  const named = list => list.find(x => x.name === '예약 확정');
+  const smp = named(samples()) || named(DEFAULTS) || samples().find(x => x.name.includes('확정'));
+  const text = fillText(smp ? smp.text : TOKEN + ', 입금이 확인되어 예약이 확정되었습니다.\n· 수업: ' + TOKEN2, r);
+  const tel = r.phone.replace(/\D/g, ''), SC = String(MB.shortcut || '').trim();
+  ask('예약 확정 알림 문자를 보낼까요?', r.name.trim() + '님 · ' + r.phone, () => {
+    if (demo) return;
+    location.href = SC && APPLE ? 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC) + '&input=text&text=' + encodeURIComponent(JSON.stringify({ list: [{ to: tel, text: text }] }))
+      : 'sms:' + tel + '?&body=' + encodeURIComponent(text);
+  });
+}
 function grow() {                                               // 내용이 길면 입력 칸도 같이 길어진다
   const t = $('#m-text'); t.style.height = 'auto';
   t.style.height = Math.max(t.scrollHeight + t.offsetHeight - t.clientHeight, 0) + 'px';
@@ -688,15 +708,11 @@ function paintSms() {
   $('#m-desc').textContent = one ? '내 휴대폰의 문자 앱이 받는 사람 번호와 내용이 채워진 채로 열려요. 전송만 눌러 주세요.'
     : '내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.';
   const text = body().trim(), has = text.length > 0;
-  // 샘플: 고른 샘플은 채워진 알약으로. '편집' 중에는 문자 내용 아래에 저장·삭제 버튼
+  // 샘플: 고른 샘플은 채워진 알약으로. 내용을 고치면 '샘플' 줄의 '저장'이 켜진다
   const box = $('#m-samples'), smp = samples().find(x => x.name === pick()); box.textContent = '';
   samples().forEach(x => { const b = el('button', null, x.name); b.type = 'button'; b.setAttribute('aria-pressed', String(x === smp)); b.addEventListener('click', () => choose(x)); box.append(b); });
-  if (!canSave) M.edit = false;
-  $('#m-edit').hidden = !canSave; $('#m-edit').disabled = saving; $('#m-edit').textContent = saving ? '저장하는 중…' : M.edit ? '완료' : '편집'; $('#m-edit').setAttribute('aria-pressed', String(M.edit));
-  $('#m-save').hidden = !M.edit;
-  const sThis = $('#m-save-this'), sNew = $('#m-save-new'), del = $('#m-del');
-  sThis.hidden = del.hidden = !smp; sThis.textContent = saving ? '저장하는 중…' : smp ? '‘' + smp.name + '’에 저장' : '';
-  sThis.disabled = saving || !has || !smp || text === smp.text; sNew.disabled = saving || !has; del.disabled = saving;
+  const kp = $('#m-keep');                                       // 저장할 것이 있을 때만 켜진다
+  kp.hidden = !canSave; kp.textContent = saving ? '저장하는 중…' : '저장'; kp.disabled = saving || (smp ? text === smp.text : !has);
   const on = one ? all : all.filter(r => !M.skip.has(r.no)), todo = one ? all : on.filter(r => !M.sent.has(r.no));
   const longest = on.reduce((m, r) => Math.max(m, bytes(fill(r))), 0);
   $('#m-len').textContent = !has || !on.length ? '' : longest <= 90 ? 'SMS · ' + longest + ' / 90 byte' : 'LMS · ' + longest + ' byte';
@@ -742,14 +758,10 @@ function paintSms() {
     setTimeout(() => { todo.forEach(r => M.sent.add(r.no)); keep(); paintSms(); }, demo ? 0 : 700);
   };
 }
-function view(v) { VIEW = v; M.edit = false; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
+function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'app') fresh(); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
 function compose(r) { M.one = r.id; M.oneText = ''; M.onePick = null; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
 $('#sms-open').addEventListener('click', () => { M.one = null; view('sms'); });
-$('#m-back').addEventListener('click', async () => {
-  const e = edited();
-  if (e && confirm('‘' + e.name + '’ 샘플을 고친 내용으로 저장할까요?\n취소를 누르면 저장하지 않고 나가요.') && !(await store(e.list, ''))) return;
-  view('app');
-});
+$('#m-back').addEventListener('click', () => view('app'));
 $('#m-text').addEventListener('input', e => { setBody(e.target.value); grow(); paintSms(); });
 const insert = tok => {                                         // 커서 자리에 !회원님! · !수업! 넣기
   const t = $('#m-text'), a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
@@ -861,7 +873,7 @@ if (demo) {
   ROWS = PEOPLE.map((d, i) => ({ id: 'd' + i, no: fmtNo(PEOPLE.length - i), at: fmtAt(ago[i]), ms: ago[i], ok: i === 3 || i > 4, okAt: i === 3 || i > 4 ? fmtAt(ago[i] + 3e7) : '', name: d[0], phone: d[1], email: d[2], classId: c0.id, cls: c0.name, level: d[3], note: d[4] }));
   COUNTS = { [c0.id]: ROWS.length };
   cancel = r => { ROWS = ROWS.filter(x => x.id !== r.id); COUNTS[r.classId]--; askId = openId = null; render(); };
-  confirmApp = (r, ok) => { r.ok = ok; r.okAt = ok ? fmtAt(Date.now()) : ''; render(); };
+  confirmApp = (r, ok) => { r.ok = ok; r.okAt = ok ? fmtAt(Date.now()) : ''; render(); return true; };
   $('#demo').hidden = false; $('#out').hidden = true;
   show(true); render();
 } else start();
@@ -925,7 +937,7 @@ async function start() {
     let first = true;
     stop.push(F.onSnapshot(q, snap => {
       ROWS = snap.docs.map(d => { const x = d.data(); return { id: d.id, seq: x.seq, no: fmtNo(x.seq), at: x.createdAt ? fmtAt(x.createdAt.toMillis()) : '', ms: x.createdAt ? x.createdAt.toMillis() : 0, ok: x.confirmed === true, okAt: x.confirmed === true && x.confirmedAt ? fmtAt(x.confirmedAt.toMillis()) : '', name: x.name || '', phone: x.phone || '', email: x.email || '', classId: x.classId, cls: x.className || '', level: x.level || '', note: x.note || '' }; });
-      if (first) { first = false; show(true); sync().catch(() => {}); }
+      if (first) { first = false; show(true); sync().catch(() => {}); setTimeout(fresh, 0); }   // 목록이 뜨자마자 새 버전이 있는지 확인
       render(); purge(); syncTickets();
     }, e => {
       off();
@@ -979,9 +991,11 @@ async function start() {
   confirmApp = async (r, ok) => {                              // 확정 ↔ 확정 대기
     if (busyId) return;
     busyId = r.id; paint();
+    let done = true;
     try { await F.updateDoc(F.doc(db, 'applications', r.id), { confirmed: ok, confirmedAt: ok ? F.Timestamp.now() : null }); }
-    catch (e) { alert('바꾸지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+    catch (e) { done = false; alert('바꾸지 못했어요. 잠시 후 다시 눌러 주세요.'); }
     busyId = null; render();
+    return done;                                                // 바뀌었는지 (확정 알림 문자를 물을지 정하는 데 쓴다)
   };
   cancel = async r => {
     if (busyId) return;

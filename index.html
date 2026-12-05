@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205103801">
+<meta name="build" content="20261205105414">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -581,6 +581,7 @@ function go(id, back) {
   const h = next.querySelector('[tabindex="-1"]');
   if (h) h.focus({ preventScroll: true });
   fitLines();
+  if (id === 's-intro') fresh();                                 // 첫 화면으로 돌아오면 새 버전이 있는지 확인
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(b.dataset.back, true)));
 
@@ -896,7 +897,7 @@ async function fresh() {
     if (/^[0-9]{8,14}$/.test(v) && v !== BUILD && v !== seen && S.screen === 's-intro') { try { sessionStorage.setItem('mb-build', v); } catch (e) {} location.replace(location.pathname + '?v=' + v); }
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', fresh); setTimeout(fresh, 3000);
+document.addEventListener('visibilitychange', fresh); addEventListener('pageshow', fresh); fresh();   // 열자마자 확인한다(예전에는 3초 뒤였고, 그 전에 다음 화면으로 넘어가면 옛 화면이 그대로 남았다)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.status && !S.busy && S.screen !== 's-done') refresh().catch(() => {}); });
 /* 태블릿·PC에서는 폰용 화면을 높이에 맞춰 통째로 키워요 */
 /* 배율은 '주소창이 다 보일 때의 화면 높이'(100svh)로 정한다. innerHeight는 스크롤하면서 Safari 주소창·탭 막대가 접히고 펴질 때마다 바뀌어서,
