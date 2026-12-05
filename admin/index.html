@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205114151">
+<meta name="build" content="20261205115004">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -165,8 +165,8 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .fix{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .fix button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
 /* ── 묻는 창 (예: 확정한 뒤 알림 문자를 보낼지) ── */
-.ask{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,24,112,.5)}
-.ask[hidden]{display:none}
+.askwrap{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,24,112,.5)}
+.askwrap[hidden]{display:none}
 .askbox{width:100%;max-width:340px;padding:26px 22px 20px;background:var(--bone);color:var(--blue);box-shadow:0 30px 60px -20px rgba(4,12,80,.7)}
 .askt{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;line-height:1.45;word-break:keep-all}
 .askd{margin-top:6px;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;color:var(--soft)}
@@ -369,7 +369,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
 </main>
 
 <!-- ───────── 묻는 창 ───────── -->
-<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-t" hidden>
+<div class="askwrap" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-t" hidden>
   <div class="askbox">
     <p class="askt" id="ask-t"></p>
     <p class="askd" id="ask-d"></p>
