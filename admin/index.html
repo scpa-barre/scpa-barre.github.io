@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205145845">
+<meta name="build" content="20261205151539">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -842,6 +842,7 @@ function check(k) {                                             // 잘못 적은
   if (!Number.isInteger(n) || n < 1 || n > 500) return '정원은 1~500 사이 숫자로 적어 주세요.';
   return '';
 }
+const CLASS_MIN = 50;                                          // 수업 길이(분): 시작 시간을 고르면 종료 시간을 이만큼 뒤로 채운다
 function paintSet() {
   const by = {}; (ROWS || []).forEach(r => { by[r.classId] = (by[r.classId] || 0) + 1; });
   const list = $('#s-cards'); list.textContent = '';
@@ -859,7 +860,13 @@ function paintSet() {
       lab.append(inp); return lab;
     };
     li.append(field('수업 이름', 'text', 'name', { maxLength: 40, placeholder: '예: 원데이 클래스', autocomplete: 'off' }), field('날짜', 'date', 'date'));
-    const row = el('div', 'cf2'); row.append(field('시작', 'time', 'start'), field('종료', 'time', 'end')); li.append(row);
+    const st = field('시작', 'time', 'start'), en = field('종료', 'time', 'end');
+    st.querySelector('input').addEventListener('input', e => {   // 시작 시간을 정하면 종료 시간을 수업 길이(50분) 뒤로 맞춰 둔다. 종료 시간은 그 뒤에 따로 고칠 수 있다
+      const m = /^(\d{2}):(\d{2})$/.exec(e.target.value); if (!m) return;
+      const t = Math.min(+m[1] * 60 + +m[2] + CLASS_MIN, 23 * 60 + 59);   // 자정을 넘기지는 않는다
+      k.end = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); en.querySelector('input').value = k.end;
+    });
+    const row = el('div', 'cf2'); row.append(st, en); li.append(row);
     const capf = field('정원(명)', 'number', 'capacity', { min: 1, max: 500, inputMode: 'numeric', placeholder: '10' }); capf.classList.add('half'); li.append(capf);
     const foot = el('div', 'cfoot'); foot.append(el('span', null, k.fresh ? '새 수업' : n ? '신청 ' + n + '명 · 신청자가 있어 삭제할 수 없어요' : '신청 0명'));
     if (!n) { const del = el('button', null, '수업 삭제'); del.type = 'button'; del.addEventListener('click', () => { D = D.filter(x => x !== k); touch(); paintSet(); }); foot.append(del); }
