@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205105414">
+<meta name="build" content="20261205110136">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -610,9 +610,13 @@ $('#vcf-all').addEventListener('click', () => { const rows = scope(); if (rows.l
 const TOKEN = '!회원님!', TOKEN2 = '!수업!';
 const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);   // '단축어' 앱이 있는 기기
 const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
-const M = { text: '', pick: null, sent: new Set(), skip: new Set(), one: null, oneText: '', onePick: null };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름
-try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.pick = d.p ? String(d.p) : null; M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
-const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, p: M.pick, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
+const M = { text: '', pick: null, sentBy: {}, skip: new Set(), one: null, oneText: '', onePick: null };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름 · sentBy: 샘플마다 따로 적는 보냄 표시
+try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.pick = d.p ? String(d.p) : null; M.skip = new Set(d.skip || []);
+  const by = Array.isArray(d.sent) ? { [M.pick || '']: d.sent } : d.sent || {};          // 예전에는 샘플 구분 없이 한 묶음이었다
+  Object.keys(by).forEach(k => { if (Array.isArray(by[k]) && by[k].length) M.sentBy[k] = new Set(by[k]); }); } } catch (e) {}
+const keep = () => { try { const by = {}; Object.keys(M.sentBy).forEach(k => { if (M.sentBy[k].size) by[k] = [...M.sentBy[k]]; }); localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, p: M.pick, sent: by, skip: [...M.skip] })); } catch (e) {} };
+/* 보냄 표시는 샘플마다 따로: '입금 안내'를 보낸 사람에게 '예약 확정'은 아직 안 보낸 것이다. 고른 샘플이 없으면(직접 쓴 내용) 한 묶음 */
+const sentNow = () => { const k = M.pick || ''; return M.sentBy[k] || (M.sentBy[k] = new Set()); };
 const body = () => M.one ? M.oneText : M.text;
 const setBody = t => { if (M.one) M.oneText = t; else { M.text = t; keep(); } };
 const pick = () => M.one ? M.onePick : M.pick;
@@ -655,7 +659,7 @@ async function store(list, msg, after) {                        // 샘플 목록
 /* 저장: 고른 샘플이 있으면 지금 내용으로 바꾼다(내용을 다 지웠으면 그 샘플을 지울지 묻는다). 고른 샘플이 없으면 이름을 물어 새 샘플로 */
 $('#m-keep').addEventListener('click', () => {
   const text = body().trim(), cur = samples().find(x => x.name === pick());
-  if (cur && !text) { if (confirm('내용이 비어 있어요. ‘' + cur.name + '’ 샘플을 지울까요?')) store(samples().filter(x => x.name !== cur.name), '‘' + cur.name + '’ 샘플을 지웠어요.', () => setPick(null)); return; }
+  if (cur && !text) { if (confirm('내용이 비어 있어요. ‘' + cur.name + '’ 샘플을 지울까요?')) store(samples().filter(x => x.name !== cur.name), '‘' + cur.name + '’ 샘플을 지웠어요.', () => { delete M.sentBy[cur.name]; setPick(null); }); return; }
   if (cur) { if (text !== cur.text) store(samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x), '‘' + cur.name + '’ 샘플을 저장했어요.'); return; }
   if (!text) return;
   if (samples().length >= 12) { alert('샘플은 12개까지 만들 수 있어요. 안 쓰는 샘플을 지운 뒤 다시 눌러 주세요.'); return; }
@@ -694,7 +698,7 @@ function link(a, r, ok) {                                       // 문자 앱을
   a.setAttribute('aria-disabled', String(!ok));
   if (!ok) { a.removeAttribute('href'); a.onclick = null; return; }
   a.href = demo ? '#' : smsHref(r);
-  a.onclick = e => { if (demo) e.preventDefault(); if (M.one) return; setTimeout(() => { M.sent.add(r.no); keep(); paintSms(); }, demo ? 0 : 700); };
+  a.onclick = e => { if (demo) e.preventDefault(); if (M.one) return; const sent = sentNow(); setTimeout(() => { sent.add(r.no); keep(); paintSms(); }, demo ? 0 : 700); };
 }
 function paintSms() {
   if (!ROWS) return;
@@ -713,7 +717,7 @@ function paintSms() {
   samples().forEach(x => { const b = el('button', null, x.name); b.type = 'button'; b.setAttribute('aria-pressed', String(x === smp)); b.addEventListener('click', () => choose(x)); box.append(b); });
   const kp = $('#m-keep');                                       // 저장할 것이 있을 때만 켜진다
   kp.hidden = !canSave; kp.textContent = saving ? '저장하는 중…' : '저장'; kp.disabled = saving || (smp ? text === smp.text : !has);
-  const on = one ? all : all.filter(r => !M.skip.has(r.no)), todo = one ? all : on.filter(r => !M.sent.has(r.no));
+  const on = one ? all : all.filter(r => !M.skip.has(r.no)), sent = sentNow(), todo = one ? all : on.filter(r => !sent.has(r.no));
   const longest = on.reduce((m, r) => Math.max(m, bytes(fill(r))), 0);
   $('#m-len').textContent = !has || !on.length ? '' : longest <= 90 ? 'SMS · ' + longest + ' / 90 byte' : 'LMS · ' + longest + ' byte';
   const pv = todo[0] || on[0], pre = $('#m-preview'), pvbar = $('#m-pvbar');
@@ -727,7 +731,7 @@ function paintSms() {
   $('#m-count').textContent = (on.length - todo.length) + ' / ' + on.length + ' sent';
   const list = $('#m-rows'); list.textContent = '';
   if (!one) all.forEach(r => {
-    const off = M.skip.has(r.no), done = M.sent.has(r.no), li = el('li', 'mrow' + (off ? ' off' : ''));
+    const off = M.skip.has(r.no), done = sent.has(r.no), li = el('li', 'mrow' + (off ? ' off' : ''));
     const pick = el('button', 'pick'); pick.type = 'button'; pick.setAttribute('aria-pressed', String(!off)); pick.setAttribute('aria-label', r.name + ' 받는 사람에 포함'); pick.innerHTML = CHECK;
     pick.addEventListener('click', () => { if (off) M.skip.delete(r.no); else M.skip.add(r.no); keep(); paintSms(); });
     const who = el('span', 'who'); who.append(el('b', null, r.name), el('span', null, r.phone));
@@ -735,11 +739,11 @@ function paintSms() {
     if (off) li.append(el('span', 'mono offtag', 'Skip'));
     else if (done) {
       const b = el('button', 'go1 done', '보냄'); b.type = 'button'; b.setAttribute('aria-label', r.name + ' 보냄 표시 지우기');
-      b.addEventListener('click', () => { M.sent.delete(r.no); keep(); paintSms(); }); li.append(b);
+      b.addEventListener('click', () => { sent.delete(r.no); keep(); paintSms(); }); li.append(b);
     } else { const a = el('a', 'go1', '보내기'); a.setAttribute('role', 'button'); link(a, r, has); li.append(a); }
     list.append(li);
   });
-  $('#m-reset').hidden = !!one || !on.some(r => M.sent.has(r.no));
+  $('#m-reset').hidden = !!one || !on.some(r => sent.has(r.no));
   const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note'), empty = samples().length ? '샘플을 고르거나 내용을 써 주세요' : '문자 내용을 먼저 써 주세요';
   const sendNote = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요';
   if (!on.length) { link(next, null, false); label.textContent = '받는 사람을 골라 주세요'; note.textContent = ''; }
@@ -755,7 +759,7 @@ function paintSms() {
     if (!confirm(todo.length + '명에게 지금 문자를 보내요.\n단축어는 확인 창 없이 바로 전송하니, 내용과 받는 사람을 확인한 뒤 눌러 주세요.')) return;
     const data = JSON.stringify({ list: todo.map(r => ({ to: r.phone.replace(/\D/g, ''), text: fill(r) })) });
     if (!demo) location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC) + '&input=text&text=' + encodeURIComponent(data);
-    setTimeout(() => { todo.forEach(r => M.sent.add(r.no)); keep(); paintSms(); }, demo ? 0 : 700);
+    setTimeout(() => { todo.forEach(r => sent.add(r.no)); keep(); paintSms(); }, demo ? 0 : 700);
   };
 }
 function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'app') fresh(); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
@@ -770,7 +774,7 @@ const insert = tok => {                                         // 커서 자리
 };
 $('#m-token').addEventListener('click', () => insert(TOKEN));
 $('#m-token2').addEventListener('click', () => insert(TOKEN2));
-$('#m-reset').addEventListener('click', () => { M.sent.clear(); keep(); paintSms(); });
+$('#m-reset').addEventListener('click', () => { sentNow().clear(); keep(); paintSms(); });
 addEventListener('resize', () => { if (VIEW === 'sms') grow(); });
 
 /* ---------- 수업 설정 ----------
