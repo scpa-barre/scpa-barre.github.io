@@ -92,8 +92,7 @@ window.MB = {
   firebase: { apiKey: 'AIzaSyA1TR9u4ALDuk564qipnwYQ0JRYDA5xjzA', authDomain: 'scpa-barre.firebaseapp.com', projectId: 'scpa-barre', appId: '1:803556046040:web:f8a24679cf8a33e065d3ad' },
   // 관리자 페이지 구글 로그인에 쓰는 웹 클라이언트 ID (공개돼도 되는 값)
   googleClientId: '803556046040-c51d1ho8rqp6laqvft66k0kmhon8f408.apps.googleusercontent.com',
-  // 신청이 저장된 뒤 뒤에서 한 번 더 보내는 곳: 구글 시트 사본 + 신청 알림 메일.
-  // 지금은 꺼 둔 상태예요(알림 메일이 오지 않게). 다시 켜려면 아래 주소를 mirror 값으로 넣으면 돼요:
-  //   https://script.google.com/macros/s/AKfycbyaIBPP3IMp_bdaQaPQZ3pesV5pjGcYjBkC1aihr2eZvBDQYO_768S2wajeTfj-1c4/exec
+  // 신청이 저장된 뒤 뒤에서 한 번 더 보내는 곳(구글 시트 사본 + 신청 알림 메일). 지금은 쓰지 않아요.
+  // 다시 쓰려면 Apps Script 웹 앱 주소를 넣는데, 이 파일은 누구나 볼 수 있으니 주소를 주석으로 남겨 두지 마세요
   mirror: '',
 };
