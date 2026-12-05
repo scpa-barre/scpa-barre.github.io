@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205094904">
+<meta name="build" content="20261205101702">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -177,6 +177,15 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .msamples{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .msamples button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
 .msamples button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bone)}
+/* 샘플 편집: '편집'을 누르면 문자 내용 아래에 저장·삭제 버튼이 나온다 */
+.mlrow{display:flex;justify-content:space-between;align-items:center}
+.medit{margin:-8px 0;padding:8px 0 8px 14px;border:0;background:none;color:var(--soft);font-family:'Noto Sans KR',sans-serif;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.msave{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.msave[hidden]{display:none}
+.msave button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.msave button.on{background:var(--blue);border-color:var(--blue);color:var(--bone)}
+.msave button:disabled{opacity:.4;cursor:default}
+.msaved{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
 .mfield textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:0;background:transparent;font:16px/1.55 'Noto Sans KR',sans-serif;color:inherit;resize:none;-webkit-appearance:none;appearance:none}
 .mfield textarea::placeholder{color:rgba(24,56,216,.45)}
 .mfield textarea:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -292,8 +301,8 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
     <p class="mdisp" id="m-disp" aria-hidden="true">To everyone</p>
     <h1 class="mtitle" id="m-title">전체 문자 보내기</h1>
     <p class="mdesc"><b id="m-target" style="font-weight:700;color:var(--blue)"></b> <span id="m-desc"></span></p>
-    <div class="mfield" id="m-samplebox" hidden>
-      <span class="mlabel" id="m-samplelabel">샘플</span>
+    <div class="mfield">
+      <div class="mlrow"><span class="mlabel" id="m-samplelabel">샘플</span><button type="button" class="medit" id="m-edit" aria-pressed="false">편집</button></div>
       <div class="msamples" id="m-samples" role="group" aria-labelledby="m-samplelabel"></div>
     </div>
     <div class="mfield">
@@ -301,6 +310,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
       <textarea id="m-text" rows="5" placeholder="예: !회원님!, 내일 수업에서 뵙겠습니다."></textarea>
       <div class="mtools"><span class="mins"><button type="button" id="m-token">!회원님! 넣기</button><button type="button" id="m-token2">!수업! 넣기</button></span><span class="mono" id="m-len"></span></div>
       <p class="mhint"><b>!회원님!</b> 자리에는 ‘홍길동님’처럼 받는 사람 이름이, <b>!수업!</b> 자리에는 그 사람이 신청한 수업의 날짜·시간·이름이 들어가요.</p>
+      <div class="msave" id="m-save" hidden><button type="button" class="on" id="m-save-this"></button><button type="button" id="m-save-new">새 샘플로 저장</button><button type="button" id="m-del">샘플 삭제</button><span class="msaved" id="m-saved" role="status"></span></div>
     </div>
     <div class="bar" id="m-pvbar"><h2 class="mono">Preview</h2><span class="mono" id="m-who"></span></div>
     <p class="bubble" id="m-preview"></p>
@@ -347,7 +357,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <p class="err" id="g-err" role="alert" hidden></p>
 </main>
 
-<script src="../config.js?v=20261205o"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="../config.js?v=20261205p"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
 /* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
    (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
@@ -415,14 +425,14 @@ const overdue = (rows, cfg) => {
   return rows.filter(r => { const e = expiry(raw[r.classId]); return e > 0 && e < now; });
 };
 let purge = () => {};                                           // 로그인하면 실제 삭제로 바뀜
-/* 수업 목록: 신청 받는 수업(classes) + 꺼 둔 수업(off). 서버에 아직 없으면 config.js의 처음 값 */
+/* 수업 목록: 신청 받는 수업(classes) + 꺼 둔 수업(off). 서버에 저장된 값만 쓴다(미리보기 모드에서만 config.js의 처음 값) */
 function allClasses() {
   const seed = MB.classes || [], now = Date.now();
   const from = (map, open) => Object.keys(map || {}).map(id => {
     const c = map[id] || {}, d = seed.find(x => x.id === id) || {};
     return { id: id, open: open, name: String(c.name || d.name || ''), date: c.date || d.date || '', start: c.start || d.start || '', end: c.end || d.end || '', when: c.when || d.when || '', capacity: Number(c.capacity) || 0 };
   });
-  const list = CFG ? from(CFG.classes, true).concat(from(CFG.off, false)) : seed.map(c => Object.assign({ open: true }, c, { capacity: Number(c.capacity) || 0 }));
+  const list = CFG ? from(CFG.classes, true).concat(from(CFG.off, false)) : demo ? seed.map(c => Object.assign({ open: true }, c, { capacity: Number(c.capacity) || 0 })) : [];   // 서버 설정을 아직 못 받았으면 빈 목록(처음 값으로 대신하지 않는다)
   return list.map(k => { const t = sched(k); return Object.assign(k, t, { when: t.when || k.when || '', past: !!t.ends && t.ends < now }); })
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start) || a.name.localeCompare(b.name));
 }
@@ -473,17 +483,20 @@ function render() {
   else fixT = setTimeout(() => { $('#fix').hidden = !offNow(); }, 2500);   // 새 신청이 들어오는 순간의 잠깐 차이는 넘어가요
   $('#upd').innerHTML = '<i class="live"></i>Live · ' + fmtAt(Date.now()).slice(6);
   $('#sms-open').disabled = $('#vcf-all').disabled = !total;
+  $('#set-open').disabled = !demo && !CFG;                      // 서버 설정을 받은 뒤에만 고칠 수 있다
   paint();
   if (VIEW === 'sms') paintSms();
   if (VIEW === 'set' && !DIRTY) { draft(); paintSet(); }
 }
+const SHOWN = new Set(); let moreFor = null;                   // 이미 한 번 나타난 줄 · 지금 펼쳐져 있는 줄
 function paint() {
   const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''), mine = scope(), classes = allClasses();
   const rows = mine.filter(r => !q || r.name.toLowerCase().includes(q) || (qd && r.phone.replace(/\D/g, '').includes(qd)));
   const mixed = FILTER === 'all' && classes.length > 1, tag = r => { const k = classes.find(x => x.id === r.classId); return k ? brief(k, classes) : r.cls; };
   const list = $('#rows'); list.textContent = '';
   rows.forEach((r, i) => {
-    const li = el('li', 'row'); li.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
+    const li = el('li', 'row');
+    if (SHOWN.has(r.id)) li.style.animation = 'none'; else { SHOWN.add(r.id); li.style.animationDelay = Math.min(i, 8) * 40 + 'ms'; }
     const btn = el('button', 'rowbtn'); btn.type = 'button'; btn.setAttribute('aria-expanded', String(openId === r.id));
     const nm = el('span', 'nm'); nm.append(el('b', null, r.name));
     if (late(r)) nm.append(el('span', 'st late', '72시간 경과'));
@@ -525,10 +538,12 @@ function paint() {
         b.addEventListener('click', () => { askId = r.id; paint(); });
         cut.append(el('span', null, '신청을 취소하면 자리가 다시 열려요.'), b);
       }
+      if (moreFor === r.id) more.style.animation = 'none';       // 펼친 채로 다시 그릴 때는 가만히
       more.append(dl, links, okrow, cut); li.append(more);
     }
     list.append(li);
   });
+  moreFor = openId;
   $('#shown').textContent = q ? rows.length + ' / ' + mine.length : mine.length + (mine.length === 1 ? ' person' : ' people');
   const empty = $('#empty'); empty.hidden = rows.length > 0; empty.textContent = '';
   if (!rows.length) { empty.append(el('span', 'disp', q ? 'No match' : 'Not yet'), document.createTextNode(q ? '찾는 신청자가 없어요. 이름이나 번호를 다시 확인해 주세요.' : '아직 신청자가 없어요. 신청이 들어오면 여기에 바로 보여요.')); }
@@ -545,7 +560,7 @@ async function fresh() {
     if (/^[0-9]{8,14}$/.test(v) && v !== BUILD && v !== seen) { try { sessionStorage.setItem('mb-build', v); } catch (e) {} location.replace(location.pathname + '?v=' + v); }
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', fresh); setInterval(fresh, 300000); setTimeout(fresh, 6000);   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
+document.addEventListener('visibilitychange', fresh); setTimeout(fresh, 6000);   // 보고 있는 도중에는 새로고침하지 않는다: 다른 곳에 갔다 돌아왔을 때와 막 열었을 때만 확인   // '72시간 경과'는 시간이 지나면 붙으므로 1분마다 다시 그림
 head();
 
 /* ---------- 연락처에 저장 ----------
@@ -574,19 +589,22 @@ $('#vcf-all').addEventListener('click', () => { const rows = scope(); if (rows.l
    · 전체: 한 명씩 차례로 연다. 쓰던 내용과 보냄 표시는 이 기기에만 잠깐 적어 둔다(신청번호만, 연락처는 저장 안 함).
    · 한 명: 신청자 목록의 '문자' 버튼으로 연다. 열 때마다 빈 칸에서 시작한다(지난번 내용이 엉뚱한 사람에게 가지 않게).
    내용 안의 !회원님! 은 받는 사람마다 "이름님"으로, !수업! 은 그 사람이 신청한 수업(날짜·시간·이름)으로 바뀐다.
-   샘플(config.js의 samples)을 누르면 내용이 채워진다. {강좌} {수업비} {계좌} {장소} {문의}는 채울 때 info 값으로 바뀐다. */
+   샘플을 누르면 내용이 채워진다. 기본 샘플은 config.js의 samples({강좌} {수업비} {계좌} {장소} {문의}는 info 값으로 바뀐다)이고,
+   '편집'에서 고쳐 저장하면 그때부터는 서버의 관리자 전용 칸(admin/samples)에 저장한 목록을 쓴다(어느 기기에서나 같은 샘플). */
 const TOKEN = '!회원님!', TOKEN2 = '!수업!';
 const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
-const M = { text: '', sent: new Set(), skip: new Set(), one: null, oneText: '' };   // one: 한 명에게 보낼 때 그 신청의 id
-try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
-const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
+const M = { text: '', pick: null, sent: new Set(), skip: new Set(), one: null, oneText: '', onePick: null, edit: false };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름 · edit: 샘플 편집 중
+try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.pick = d.p ? String(d.p) : null; M.sent = new Set(d.sent || []); M.skip = new Set(d.skip || []); } } catch (e) {}
+const keep = () => { try { localStorage.setItem('mb-sms', JSON.stringify({ t: M.text, p: M.pick, sent: [...M.sent], skip: [...M.skip] })); } catch (e) {} };
 const body = () => M.one ? M.oneText : M.text;
-const setBody = t => { if (M.one) M.oneText = t; else { M.text = t; keep(); } };
+const setBody = t => { if (M.one) { M.oneText = t; if (!t.trim()) M.onePick = null; } else { M.text = t; if (!t.trim()) M.pick = null; keep(); } };
+const pick = () => M.one ? M.onePick : M.pick;
+const setPick = n => { if (M.one) M.onePick = n; else { M.pick = n; keep(); } };
 const clsText = r => { const k = allClasses().find(x => x.id === r.classId); return (k ? [k.when, k.name] : [r.cls]).filter(Boolean).join(' ').replace(/[–—]/g, '~'); };   // 문자에서 깨지지 않게 – 대신 ~
 const fill = r => body().split(TOKEN).join(r.name.trim() + '님').split(TOKEN2).join(clsText(r));
 const smsHref = r => 'sms:' + r.phone.replace(/\D/g, '') + '?&body=' + encodeURIComponent(fill(r));
 const bytes = t => { let n = 0; for (const ch of t) n += ch.codePointAt(0) > 127 ? 2 : 1; return n; };     // 통신사 기준(한글 2byte)
-const SAMPLES = (function () {
+const DEFAULTS = (function () {                                // 기본 샘플 (config.js)
   const c = MB.info || {}, a = c.account || {};
   const v = { '강좌': c.title, '수업비': c.fee, '계좌': a.number ? [a.bank, a.number].filter(Boolean).join(' ') + (a.holder ? ' (' + a.holder + ')' : '') : '', '장소': String(c.place || '').replace(/\s*\n\s*/g, ' '), '문의': c.contact };
   const keys = line => (line.match(/\{[^}]+\}/g) || []).map(m => m.slice(1, -1)).filter(k => k in v);
@@ -594,16 +612,42 @@ const SAMPLES = (function () {
     .map(line => line.replace(/\{([^}]+)\}/g, (m, k) => k in v ? v[k] : m)).join('\n').trim();
   return (MB.samples || []).map(x => ({ name: String(x.name || '').trim(), text: put(x.text) })).filter(x => x.name && x.text);
 })();
-const sampleBtns = SAMPLES.map(x => {
-  const b = el('button', null, x.name); b.type = 'button';
-  b.addEventListener('click', () => {
-    const cur = body().trim();                                  // 직접 쓴 내용이 있으면 지우기 전에 물어본다
-    if (cur && !SAMPLES.some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;
-    setBody(x.text); $('#m-text').value = x.text; grow(); paintSms();
-  });
-  $('#m-samples').append(b); return b;
+const cleanList = list => (Array.isArray(list) ? list : []).map(x => ({ name: String(x && x.name || '').trim().slice(0, 14), text: String(x && x.text || '').trim() })).filter(x => x.name && x.text).slice(0, 12);
+let SAVED = null, canSave = demo;                               // 관리자 페이지에서 고쳐 저장한 샘플 목록(서버). 없으면 기본 샘플 · 저장할 칸을 쓸 수 있는지
+let saveSamples = async list => { setSaved(list); };            // 저장(로그인하면 실제 저장으로 바뀜)
+const samples = () => SAVED && SAVED.length ? SAVED : DEFAULTS;
+function setSaved(list) { SAVED = list == null ? null : cleanList(list); if (VIEW === 'sms') paintSms(); }
+function choose(x) {                                            // 샘플 고르기
+  const cur = body().trim();                                    // 직접 쓴 내용이 있으면 지우기 전에 물어본다
+  if (cur && !samples().some(y => y.text === cur) && !confirm('지금 쓴 내용을 지우고 ‘' + x.name + '’ 샘플로 바꿀까요?')) return;
+  setBody(x.text); setPick(x.name); $('#m-text').value = x.text; grow(); paintSms();
+}
+let saving = false, savedT;
+async function store(list, msg, after) {                        // 샘플 목록 저장
+  saving = true; paintSms();
+  try {
+    list = cleanList(list); await saveSamples(list); setSaved(list); if (after) after();
+    $('#m-saved').textContent = msg; clearTimeout(savedT); savedT = setTimeout(() => { $('#m-saved').textContent = ''; }, 2500);
+  } catch (e) { alert('저장하지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+  saving = false; paintSms();
+}
+$('#m-edit').addEventListener('click', () => { M.edit = !M.edit; paintSms(); });
+$('#m-save-this').addEventListener('click', () => {
+  const text = body().trim(), cur = samples().find(x => x.name === pick());
+  if (cur && text) store(samples().map(x => x.name === cur.name ? { name: x.name, text: text } : x), '저장했어요.');
 });
-$('#m-samplebox').hidden = !SAMPLES.length;
+$('#m-save-new').addEventListener('click', () => {
+  const text = body().trim(); if (!text) return;
+  if (samples().length >= 12) { alert('샘플은 12개까지 만들 수 있어요. 안 쓰는 샘플을 지운 뒤 다시 눌러 주세요.'); return; }
+  const name = (prompt('새 샘플의 이름을 써 주세요. (예: 환불 안내)') || '').trim().slice(0, 14);
+  if (!name) return;
+  if (samples().some(x => x.name === name)) { alert('같은 이름의 샘플이 이미 있어요.'); return; }
+  store(samples().concat([{ name: name, text: text }]), '새 샘플로 저장했어요.', () => setPick(name));
+});
+$('#m-del').addEventListener('click', () => {
+  const cur = samples().find(x => x.name === pick());
+  if (cur && confirm('‘' + cur.name + '’ 샘플을 지울까요?')) store(samples().filter(x => x.name !== cur.name), '지웠어요.', () => setPick(null));
+});
 function grow() {                                               // 내용이 길면 입력 칸도 같이 길어진다
   const t = $('#m-text'); t.style.height = 'auto';
   t.style.height = Math.max(t.scrollHeight + t.offsetHeight - t.clientHeight, 0) + 'px';
@@ -626,7 +670,15 @@ function paintSms() {
   $('#m-desc').textContent = one ? '내 휴대폰의 문자 앱이 받는 사람 번호와 내용이 채워진 채로 열려요. 전송만 눌러 주세요.'
     : '내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.';
   const text = body().trim(), has = text.length > 0;
-  sampleBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(text === SAMPLES[i].text)));
+  // 샘플: 고른 샘플은 채워진 알약으로. '편집' 중에는 문자 내용 아래에 저장·삭제 버튼
+  const box = $('#m-samples'), smp = samples().find(x => x.name === pick()); box.textContent = '';
+  samples().forEach(x => { const b = el('button', null, x.name); b.type = 'button'; b.setAttribute('aria-pressed', String(x === smp)); b.addEventListener('click', () => choose(x)); box.append(b); });
+  if (!canSave) M.edit = false;
+  $('#m-edit').hidden = !canSave; $('#m-edit').textContent = M.edit ? '완료' : '편집'; $('#m-edit').setAttribute('aria-pressed', String(M.edit));
+  $('#m-save').hidden = !M.edit;
+  const sThis = $('#m-save-this'), sNew = $('#m-save-new'), del = $('#m-del');
+  sThis.hidden = del.hidden = !smp; sThis.textContent = saving ? '저장하는 중…' : smp ? '‘' + smp.name + '’에 저장' : '';
+  sThis.disabled = saving || !has || !smp || text === smp.text; sNew.disabled = saving || !has; del.disabled = saving;
   const on = one ? all : all.filter(r => !M.skip.has(r.no)), todo = one ? all : on.filter(r => !M.sent.has(r.no));
   const longest = on.reduce((m, r) => Math.max(m, bytes(fill(r))), 0);
   $('#m-len').textContent = !has || !on.length ? '' : longest <= 90 ? 'SMS · ' + longest + ' / 90 byte' : 'LMS · ' + longest + ' byte';
@@ -654,7 +706,7 @@ function paintSms() {
     list.append(li);
   });
   $('#m-reset').hidden = !!one || !on.some(r => M.sent.has(r.no));
-  const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note'), empty = SAMPLES.length ? '샘플을 고르거나 내용을 써 주세요' : '문자 내용을 먼저 써 주세요';
+  const next = $('#m-next'), label = next.firstElementChild, note = $('#m-note'), empty = samples().length ? '샘플을 고르거나 내용을 써 주세요' : '문자 내용을 먼저 써 주세요';
   const sendNote = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요';
   if (!on.length) { link(next, null, false); label.textContent = '받는 사람을 골라 주세요'; note.textContent = ''; }
   else if (!has) { link(next, null, false); label.textContent = empty; note.textContent = ''; }
@@ -662,8 +714,8 @@ function paintSms() {
   else if (!todo.length) { link(next, null, false); label.textContent = on.length + '명 모두 보냈어요'; note.textContent = '다시 보내려면 이름 옆의 ‘보냄’을 눌러 되돌려 주세요.'; }
   else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : ' · ' + (on.length - todo.length) + ' / ' + on.length + '명'); }
 }
-function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
-function compose(r) { M.one = r.id; M.oneText = ''; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
+function view(v) { VIEW = v; M.edit = false; show(true); scrollTo(0, 0); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
+function compose(r) { M.one = r.id; M.oneText = ''; M.onePick = null; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
 $('#sms-open').addEventListener('click', () => { M.one = null; view('sms'); });
 $('#m-back').addEventListener('click', () => view('app'));
 $('#m-text').addEventListener('input', e => { setBody(e.target.value); grow(); paintSms(); });
@@ -729,6 +781,7 @@ $('#s-add').addEventListener('click', () => {
   const c = $('#s-cards').lastElementChild; if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
 });
 $('#s-save').addEventListener('click', async () => {
+  if (!demo && !CFG) { $('#s-note').textContent = '수업 설정을 아직 불러오지 못했어요. 잠시 후 다시 눌러 주세요.'; return; }   // 받지 못한 설정 위에 덮어쓰지 않는다
   let bad = -1; D.forEach((k, i) => { k.err = check(k); if (k.err && bad < 0) bad = i; });
   if (bad >= 0) { paintSet(); $('#s-save').disabled = false; $('#s-note').textContent = '빨간 글씨로 표시된 수업을 확인해 주세요.'; $('#s-cards').children[bad].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const data = { v: 2, classes: {}, off: {}, closed: !!(CFG && CFG.closed), deadline: CFG && CFG.deadline != null ? CFG.deadline : null };
@@ -792,9 +845,9 @@ async function start() {
     var app = m[0].initializeApp(FB);
   } catch (e) { gate('signin'); gate('error', '연결하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.'); $('#go').hidden = true; return; }
   const auth = A.getAuth(app), db = F.getFirestore(app);
-  const cfgRef = F.doc(db, 'public', 'config'), stRef = F.doc(db, 'public', 'status');
+  const cfgRef = F.doc(db, 'public', 'config'), stRef = F.doc(db, 'public', 'status'), smpRef = F.doc(db, 'admin', 'samples');   // admin/…: 관리자만 읽고 쓰는 칸
   let stop = [];
-  const off = () => { stop.forEach(f => f()); stop = []; ROWS = COUNTS = CFG = null; tickets = null; };
+  const off = () => { stop.forEach(f => f()); stop = []; ROWS = COUNTS = CFG = null; tickets = null; SAVED = null; canSave = false; };
   /* 예약 조회용 문서(tickets, 이름 = "연락처_이름")를 신청 목록과 맞춘다: 신청마다 하나씩 있게 채우고, 확정 여부가 바뀌면 같이 바꾸고,
      신청이 없어진 것(취소·보유 기간 경과)은 지운다. 신청 페이지가 만들지 못한 것, 이 기능이 생기기 전의 신청도 여기서 채워진다.
      실패하면(연결 문제 등) 다음에 다시 맞춘다 */
@@ -849,14 +902,18 @@ async function start() {
     }));
     stop.push(F.onSnapshot(stRef, s => { COUNTS = s.exists() ? (s.data().counts || {}) : {}; render(); purge(); }, () => {}));
     stop.push(F.onSnapshot(cfgRef, s => { CFG = s.exists() ? s.data() : null; render(); purge(); }, () => {}));
+    stop.push(F.onSnapshot(smpRef, s => { canSave = true; setSaved(s.exists() ? s.data().list : null); }, () => { canSave = false; if (VIEW === 'sms') paintSms(); }));   // 저장해 둔 문자 샘플
   };
   saveConfig = data => F.setDoc(cfgRef, data);
+  saveSamples = list => F.setDoc(smpRef, { list: list });
   A.onAuthStateChanged(auth, onUser);
   if (entering) A.signInWithCredential(auth, A.GoogleAuthProvider.credential(came.idToken)).then(() => { entering = false; onUser(auth.currentUser); }, e => {
     entering = false; loginErr = '로그인하지 못했어요. 다시 눌러 주세요. (' + (e.code || e.message) + ')'; onUser(auth.currentUser);
   });
 
-  /* 처음 한 번: 수업 설정을 관리자 페이지에서 고칠 수 있는 모양(v2)으로 옮긴다. 그 뒤로는 '수업 설정'에서 저장한 값만 쓴다 */
+  /* 맨 처음(서버에 수업 설정이 아예 없을 때) 한 번만 config.js의 처음 값으로 만든다.
+     이미 있는 설정은 절대 건드리지 않는다: 수업은 '수업 설정'에서 저장할 때만 바뀐다
+     (예전에는 페이지를 열 때 처음 값으로 맞추는 동작이 있었고, 기기에 남아 있던 옛 페이지가 저장해 둔 수업을 덮어쓴 일이 있었다) */
   function deadline() {
     const m = String((MB.info || {}).deadline || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
     return m ? F.Timestamp.fromMillis(Date.UTC(+m[1], +m[2] - 1, +m[3], (m[4] ? +m[4] : 23) - 9, m[5] ? +m[5] : 59)) : null;
@@ -864,12 +921,10 @@ async function start() {
   async function sync() {
     const [c, st] = await Promise.all([F.getDoc(cfgRef), F.getDoc(stRef)]);
     if (!st.exists()) await F.setDoc(stRef, { counts: {}, seq: 0 });
-    const cur = c.exists() ? c.data() : null;
-    if (cur && cur.v === 2) return;
-    const classes = {}, old = cur && cur.classes || {};
-    (MB.classes || []).forEach(k => { const o = old[k.id] || {}; classes[k.id] = { name: String(o.name || k.name || ''), date: k.date || '', start: k.start || '', end: k.end || '', capacity: Number(o.capacity || k.capacity) || 0, when: sched(k).when || o.when || '' }; });
-    Object.keys(old).forEach(id => { if (!classes[id]) classes[id] = { name: String(old[id].name || ''), date: '', start: '', end: '', capacity: Number(old[id].capacity) || 0, when: old[id].when || '' }; });
-    await F.setDoc(cfgRef, { v: 2, classes: classes, off: {}, closed: !!(cur && cur.closed), deadline: cur && cur.deadline != null ? cur.deadline : deadline() });
+    if (c.exists()) return;
+    const classes = {};
+    (MB.classes || []).forEach(k => { classes[k.id] = { name: String(k.name || ''), date: k.date || '', start: k.start || '', end: k.end || '', capacity: Number(k.capacity) || 0, when: sched(k).when || '' }; });
+    await F.setDoc(cfgRef, { v: 2, classes: classes, off: {}, closed: false, deadline: deadline() });
   }
   let purging = false, purged = 0;
   purge = async () => {                                         // 보유 기간이 지난 신청 정보 자동 삭제

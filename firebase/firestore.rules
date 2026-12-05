@@ -92,7 +92,10 @@ service cloud.firestore {
     }
     match /public/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      // 관리자만 고칠 수 있음. 수업 설정(config)은 지금 형식(v: 2)으로만 저장할 수 있고 지울 수 없음
+      // → 기기에 남아 있던 옛 관리자 페이지가 예전 형식으로 덮어쓰는 것을 막음
+      allow create, update: if isAdmin() && (docId != 'config' || request.resource.data.get('v', 0) == 2);
+      allow delete: if isAdmin() && docId != 'config';
       allow update: if docId == 'status' && canCount();
     }
 
@@ -113,6 +116,11 @@ service cloud.firestore {
       allow get: if true;
       allow list, update, delete: if isAdmin();
       allow create: if isAdmin() || canTicket(id);
+    }
+
+    // 관리자만 읽고 쓰는 칸 (관리자 페이지에서 저장한 문자 샘플 등)
+    match /admin/{docId} {
+      allow read, write: if isAdmin();
     }
   }
 }

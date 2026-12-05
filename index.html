@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205094904">
+<meta name="build" content="20261205101702">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205o"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261205p"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -389,6 +389,8 @@ button,input,textarea{font:inherit;color:inherit}
 <style>
 .toast{position:fixed;left:50%;bottom:104px;z-index:20;width:max-content;max-width:min(360px,calc(100% - 48px));padding:12px 18px;border-radius:14px;background:var(--navy);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.5;text-align:center;opacity:0;transform:translate(-50%,16px);transition:opacity .25s,transform .25s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.act.show{pointer-events:auto}
+.toast a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -583,9 +585,11 @@ function go(id, back) {
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(b.dataset.back, true)));
 
 let toastTimer;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+function toast(msg, link) {                                    // link: { text, href } → 안내 안에 누를 수 있는 글자(새 탭으로 열림)
+  const t = $('#toast'); t.textContent = msg;
+  if (link) { const a = document.createElement('a'); a.href = link.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = link.text; a.addEventListener('click', () => t.classList.remove('show')); t.append(' ', a); }
+  t.classList.toggle('act', !!link); t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), link ? 7000 : 3800);
 }
 
 /* ---------- 강좌 정보 · 잔여석 ---------- */
@@ -804,30 +808,30 @@ function showTicket(t, found) {                                 // found: 예약
   });
 })();
 /* 주소(첫 화면 · 티켓)를 누르면 네이버 지도 앱에서 그 장소를 찾아 준다 (찾을 말: info.map, 비워 두면 주소 첫 줄).
-   이 페이지는 스스로 다른 곳으로 넘어가지 않는다: 앱이 열리지 않았을 때만, 한 번 더 누르면 새 탭에 네이버 지도 웹을 연다 */
+   아이폰: 주소를 누르는 것은 언제나 '앱으로 열기'다(사파리가 열지 물어본다. 아니오를 고르면 아무 일도 없고, 다시 누르면 다시 물어본다).
+   앱이 없어서 못 연 것인지 아니오를 고른 것인지는 페이지가 알 수 없다. 그래서 웹 지도는 스스로 열지 않고,
+   3초가 지나도 앱으로 넘어가지 않았을 때 '웹 지도로 보기'를 안내로 보여 주기만 한다(눌러야 새 탭에 열린다) */
 (function () {
   const spots = [$('#iPlace'), $('#tPlace')], word = String(INFO.map || String(INFO.place || '').split('\n')[0]).trim();
   if (!word) return;
   const q = encodeURIComponent(word), web = 'https://map.naver.com/p/search/' + q, me = encodeURIComponent(location.origin);
   const ua = navigator.userAgent, android = /Android/i.test(ua);
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // 아이패드는 맥으로 표시된다
-  const openWeb = () => window.open(web, '_blank', 'noopener');
-  let tried = 0, noApp = false, hint;                           // tried: 앱을 불러 놓고 아직 열렸는지 모르는 동안
+  let tried = 0, hint;                                          // tried: 앱을 불러 놓고 아직 열렸는지 모르는 동안
   document.addEventListener('visibilitychange', () => {         // 앱이 열리면 이 페이지가 가려진다 → 할 일 끝
-    if (document.hidden && tried) { tried = 0; clearTimeout(hint); }
+    if (document.hidden) { tried = 0; clearTimeout(hint); if ($('#toast').classList.contains('act')) $('#toast').classList.remove('show'); }   // 떠 있던 '웹 지도로 보기' 안내도 거둔다
   });
   function openMap() {
     if (android) {                                              // 크롬·삼성 인터넷이 알아서: 앱이 있으면 앱, 없으면 웹 지도
       location.href = 'intent://search?query=' + q + '&appname=' + me + '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
       return;
     }
-    if (!ios) { openWeb(); return; }
+    if (!ios) { window.open(web, '_blank', 'noopener'); return; }
     if (tried && Date.now() - tried < 1500) return;             // 연달아 누른 것은 한 번으로
-    if (tried || noApp) { noApp = true; tried = 0; clearTimeout(hint); openWeb(); return; }   // 불렀는데 앱이 안 열렸다 → 웹 지도(새 탭)
     tried = Date.now();
     location.href = 'nmap://search?query=' + q + '&appname=' + me;
     clearTimeout(hint);
-    hint = setTimeout(() => { if (tried && !document.hidden) toast('지도 앱이 열리지 않으면 주소를 한 번 더 눌러 주세요.'); }, 3000);
+    hint = setTimeout(() => { if (tried && !document.hidden) toast('지도 앱이 열리지 않았다면', { text: '웹 지도로 보기', href: web }); tried = 0; }, 3000);
   }
   spots.forEach(dd => {
     dd.classList.add('tap'); dd.setAttribute('role', 'link'); dd.tabIndex = 0; dd.title = '네이버 지도에서 보기';
