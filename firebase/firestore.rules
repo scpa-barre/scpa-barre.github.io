@@ -10,7 +10,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ADMIN_EMAIL'];
+        && request.auth.token.email in ['ADMIN_EMAIL', 'ADMIN_EMAIL_2'];
     }
     function cfg() { return get(/databases/$(database)/documents/public/config).data; }
     function statusNow() { return get(/databases/$(database)/documents/public/status).data; }
