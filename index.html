@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205092137">
+<meta name="build" content="20261205092948">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@ button,input,textarea{font:inherit;color:inherit}
 .head .org{display:block;height:20px;width:auto}                    /* 첫 화면 왼쪽 위: 협회 로고(심벌 + SCPA) */
 .rule{height:1px;background:var(--line);transform-origin:left;animation:draw .9s .1s cubic-bezier(.6,0,.2,1) both}
 /* 포스터의 타이포 락업 */
-.mens{display:block;font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:calc(var(--lw,var(--cw))*.504);line-height:.78;letter-spacing:-.02em;margin-left:calc(var(--lw,var(--cw))*.018);white-space:nowrap}
+.mens{display:block;font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:calc(var(--lw,var(--cw))*.504);line-height:.78;letter-spacing:-.02em;margin-left:calc(var(--lw,var(--cw))*.018 - .12em);padding-left:.12em;white-space:nowrap}   /* 기울어진 M의 발끝은 글자 상자 왼쪽으로 삐져나온다 → 상자를 왼쪽으로 넓혀 둔다(사파리는 움직이는 동안 상자 밖을 잘라 그린다) */
 .barre{display:block;font-family:'Anybody','Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:150%;font-size:calc(var(--lw,var(--cw))*.1933);line-height:.86;margin:calc(var(--lw,var(--cw))*.0084) 0 0 calc(var(--lw,var(--cw))*-.0126);white-space:nowrap}
 /* 날짜 스티커 */
 .stk{position:absolute;width:3.96em;height:3.96em;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;white-space:nowrap;animation:stick .7s .55s cubic-bezier(.3,1.5,.5,1) both}
@@ -114,7 +114,7 @@ button,input,textarea{font:inherit;color:inherit}
   .bar::before{content:"";position:absolute;left:0;right:0;top:2px;height:1px;background:var(--line)}
   .bar b{position:absolute;left:0;top:0;height:5px;background:var(--ink);transition:width .9s .15s cubic-bezier(.6,0,.2,1)}
   .step{margin-top:30px}
-  .disp{margin-top:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:66px;line-height:.9;letter-spacing:-.015em;white-space:nowrap}
+  .disp{margin-top:10px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:66px;line-height:.9;letter-spacing:-.015em;white-space:nowrap;margin-left:-.1em;padding-left:.1em}   /* .mens와 같은 이유 */
   .h2{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:18px;line-height:1.3}
   .lead{margin-top:2px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--soft)}
   </style>
