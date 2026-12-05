@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205090846">
+<meta name="build" content="20261205092137">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205m"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261205n"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -803,31 +803,31 @@ function showTicket(t, found) {                                 // found: 예약
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, old); else old();
   });
 })();
-/* 티켓의 주소를 누르면 네이버 지도 앱에서 그 주소를 찾아 준다 (찾을 말: info.map, 비워 두면 주소 첫 줄).
-   앱이 없으면 네이버 지도 웹으로 넘어간다. 컴퓨터에서는 새 탭에 웹 지도를 연다 */
+/* 티켓의 주소를 누르면 네이버 지도 앱에서 그 장소를 찾아 준다 (찾을 말: info.map, 비워 두면 주소 첫 줄).
+   이 페이지는 스스로 다른 곳으로 넘어가지 않는다: 앱이 열리지 않았을 때만, 한 번 더 누르면 새 탭에 네이버 지도 웹을 연다 */
 (function () {
   const dd = $('#tPlace'), word = String(INFO.map || String(INFO.place || '').split('\n')[0]).trim();
   if (!word) return;
   const q = encodeURIComponent(word), web = 'https://map.naver.com/p/search/' + q, me = encodeURIComponent(location.origin);
   const ua = navigator.userAgent, android = /Android/i.test(ua);
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // 아이패드는 맥으로 표시된다
-  let waiting = false;
+  const openWeb = () => window.open(web, '_blank', 'noopener');
+  let tried = 0, noApp = false, hint;                           // tried: 앱을 불러 놓고 아직 열렸는지 모르는 동안
+  document.addEventListener('visibilitychange', () => {         // 앱이 열리면 이 페이지가 가려진다 → 할 일 끝
+    if (document.hidden && tried) { tried = 0; clearTimeout(hint); }
+  });
   function openMap() {
-    if (waiting) return;
-    if (android) {                                              // 크롬·삼성 인터넷: 앱이 없으면 fallback 주소(웹 지도)로 간다
+    if (android) {                                              // 크롬·삼성 인터넷이 알아서: 앱이 있으면 앱, 없으면 웹 지도
       location.href = 'intent://search?query=' + q + '&appname=' + me + '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
       return;
     }
-    if (!ios) { window.open(web, '_blank', 'noopener'); return; }
-    const t0 = Date.now(); let left = false; const leave = () => { left = true; };   // 앱이 열리면 이 페이지는 가려진다
-    waiting = true;
-    document.addEventListener('visibilitychange', leave); addEventListener('pagehide', leave);
+    if (!ios) { openWeb(); return; }
+    if (tried && Date.now() - tried < 1500) return;             // 연달아 누른 것은 한 번으로
+    if (tried || noApp) { noApp = true; tried = 0; clearTimeout(hint); openWeb(); return; }   // 불렀는데 앱이 안 열렸다 → 웹 지도(새 탭)
+    tried = Date.now();
     location.href = 'nmap://search?query=' + q + '&appname=' + me;
-    setTimeout(() => {                                          // 2초가 지나도 그대로 보이고 있으면 앱이 없는 것 → 웹 지도
-      waiting = false;
-      document.removeEventListener('visibilitychange', leave); removeEventListener('pagehide', leave);
-      if (!left && !document.hidden && Date.now() - t0 < 3500) location.href = web;
-    }, 2000);
+    clearTimeout(hint);
+    hint = setTimeout(() => { if (tried && !document.hidden) toast('지도 앱이 열리지 않으면 주소를 한 번 더 눌러 주세요.'); }, 3000);
   }
   dd.classList.add('tap'); dd.setAttribute('role', 'link'); dd.tabIndex = 0; dd.title = '네이버 지도에서 보기';
   dd.addEventListener('click', openMap);
