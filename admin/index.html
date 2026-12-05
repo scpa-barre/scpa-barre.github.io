@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205133235">
+<meta name="build" content="20261205145845">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -222,7 +222,8 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .mcta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:1px solid var(--blue);border-radius:999px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap;cursor:pointer}
 .mcta span{overflow:hidden;text-overflow:ellipsis}
 .mcta[aria-disabled="true"]{background:none;border-color:rgba(24,56,216,.4);color:rgba(24,56,216,.6);pointer-events:none}
-.mall{display:block;width:100%;height:46px;margin-top:10px;border:1px solid var(--blue);border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
+.mcta[hidden]{display:none}
+.mall{display:block;width:100%;height:56px;border:1px solid var(--blue);border-radius:999px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;white-space:nowrap;cursor:pointer}
 .mall[hidden]{display:none}
 .mnote a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .mnote{margin-top:10px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:var(--soft)}
@@ -748,6 +749,7 @@ function paintSms() {
   $('#m-title').textContent = one ? one.name.trim() + '님에게 문자 보내기' : '전체 문자 보내기';
   $('#m-target').textContent = !one && cls.length > 1 ? (cur ? cur.when + ' ' + cur.name : '전체 수업') + ' 신청자 ' + all.length + '명에게 보내요.' : '';
   $('#m-desc').textContent = one ? '내 휴대폰의 문자 앱이 받는 사람 번호와 내용이 채워진 채로 열려요. 전송만 눌러 주세요.'
+    : SC && APPLE ? '아래 버튼을 누르면 단축어가 받는 사람 모두에게 바로 보내요. 이름 옆의 ‘보내기’는 그 사람만 문자 앱으로 열어요.'
     : '내 휴대폰의 문자 앱으로 한 명씩 보내요. 아래 버튼을 누를 때마다 다음 사람의 번호와 내용이 채워진 문자 창이 열리니, 전송만 눌러 주세요.';
   const text = body().trim(), has = text.length > 0;
   // 샘플: 고른 샘플은 채워진 알약으로. 내용을 고치면 '샘플' 줄의 '저장'이 켜진다
@@ -796,8 +798,11 @@ function paintSms() {
   else if (!todo.length) { link(next, null, false); label.textContent = on.length + '명 모두 보냈어요'; note.textContent = '다시 보내려면 이름 옆의 ‘보냄’을 눌러 되돌려 주세요.'; }
   else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : ' · ' + (on.length - todo.length) + ' / ' + on.length + '명'); }
   // 단축어로 한 번에: 아직 안 보낸 사람 모두에게. 단축어는 { list: [{ to: 번호, text: 내용 }] } 를 받아 한 명씩 보낸다
+  // 이 버튼이 나올 때는 '○○님에게 보내기'(한 명씩 문자 앱으로)를 숨긴다 → 아래에는 버튼이 하나만 있다
   const allBtn = $('#m-all');
   allBtn.hidden = !(SC && APPLE && !one && has && todo.length > 0);
+  next.hidden = !allBtn.hidden;
+  if (!allBtn.hidden) note.textContent = (demo ? '미리보기라 문자는 보내지지 않아요.' : '누르면 단축어가 바로 전송해요') + ' · ' + (on.length - todo.length) + ' / ' + on.length + '명';
   allBtn.textContent = todo.length > 1 ? '단축어로 ' + todo.length + '명에게 한 번에 보내기' : '단축어로 바로 보내기';   // 한 명일 때도 보인다(단축어를 시험해 볼 수 있게)
   allBtn.onclick = () => {
     if (!confirm(todo.length + '명에게 지금 문자를 보내요.\n단축어는 확인 창 없이 바로 전송하니, 내용과 받는 사람을 확인한 뒤 눌러 주세요.')) return;
