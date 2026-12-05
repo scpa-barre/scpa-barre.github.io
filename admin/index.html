@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261205110136">
+<meta name="build" content="20261205110806">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -221,6 +221,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .mcta[aria-disabled="true"]{background:none;border-color:rgba(24,56,216,.4);color:rgba(24,56,216,.6);pointer-events:none}
 .mall{display:block;width:100%;height:46px;margin-top:10px;border:1px solid var(--blue);border-radius:999px;background:var(--bone);color:var(--blue);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
 .mall[hidden]{display:none}
+.mnote a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .mnote{margin-top:10px;text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:var(--soft)}
 /* ── 수업별로 보기 ── */
 .tabs{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
@@ -609,6 +610,8 @@ $('#vcf-all').addEventListener('click', () => { const rows = scope(); if (rows.l
    내용을 고친 뒤 '샘플' 줄의 '저장'을 누르면 고른 샘플이 그 내용으로 바뀌고, 그때부터는 서버의 관리자 전용 칸(admin/samples)에 저장한 목록을 쓴다(어느 기기에서나 같은 샘플). */
 const TOKEN = '!회원님!', TOKEN2 = '!수업!';
 const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);   // '단축어' 앱이 있는 기기
+const SC = String(MB.shortcut || '').trim();                     // 문자를 대신 보내 줄 단축어 이름 (config.js)
+const scUrl = list => 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC) + '&input=text&text=' + encodeURIComponent(JSON.stringify({ list: list }));   // list: [{ to: 번호, text: 내용 }]
 const CHECK = '<i><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
 const M = { text: '', pick: null, sentBy: {}, skip: new Set(), one: null, oneText: '', onePick: null };   // one: 한 명에게 보낼 때 그 신청의 id · pick: 고른 샘플 이름 · sentBy: 샘플마다 따로 적는 보냄 표시
 try { const d = JSON.parse(localStorage.getItem('mb-sms') || 'null'); if (d) { M.text = String(d.t || ''); M.pick = d.p ? String(d.p) : null; M.skip = new Set(d.skip || []);
@@ -683,11 +686,10 @@ function askConfirmSms(r) {
   const named = list => list.find(x => x.name === '예약 확정');
   const smp = named(samples()) || named(DEFAULTS) || samples().find(x => x.name.includes('확정'));
   const text = fillText(smp ? smp.text : TOKEN + ', 입금이 확인되어 예약이 확정되었습니다.\n· 수업: ' + TOKEN2, r);
-  const tel = r.phone.replace(/\D/g, ''), SC = String(MB.shortcut || '').trim();
+  const tel = r.phone.replace(/\D/g, '');
   ask('예약 확정 알림 문자를 보낼까요?', r.name.trim() + '님 · ' + r.phone, () => {
     if (demo) return;
-    location.href = SC && APPLE ? 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC) + '&input=text&text=' + encodeURIComponent(JSON.stringify({ list: [{ to: tel, text: text }] }))
-      : 'sms:' + tel + '?&body=' + encodeURIComponent(text);
+    location.href = SC && APPLE ? scUrl([{ to: tel, text: text }]) : 'sms:' + tel + '?&body=' + encodeURIComponent(text);
   });
 }
 function grow() {                                               // 내용이 길면 입력 칸도 같이 길어진다
@@ -748,17 +750,23 @@ function paintSms() {
   const sendNote = demo ? '미리보기라 문자 앱은 열리지 않아요.' : '문자 앱에서 전송을 눌러야 실제로 보내져요';
   if (!on.length) { link(next, null, false); label.textContent = '받는 사람을 골라 주세요'; note.textContent = ''; }
   else if (!has) { link(next, null, false); label.textContent = empty; note.textContent = ''; }
-  else if (one) { link(next, one, true); label.textContent = one.name.trim() + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : '.'); }
+  else if (one) {
+    link(next, one, true); label.textContent = one.name.trim() + '님에게 보내기';
+    if (SC && APPLE && !demo) {                                  // 단축어가 있는 기기: 문자 앱을 거치지 않고 단축어가 바로 전송한다
+      next.href = scUrl([{ to: one.phone.replace(/\D/g, ''), text: fill(one) }]);
+      note.textContent = '누르면 단축어가 바로 전송해요 · '; const alt = el('a', null, '문자 앱으로 열기'); alt.href = smsHref(one); note.append(alt);   // 단축어가 없는 기기를 위한 길
+    } else note.textContent = sendNote + (demo ? '' : '.');
+  }
   else if (!todo.length) { link(next, null, false); label.textContent = on.length + '명 모두 보냈어요'; note.textContent = '다시 보내려면 이름 옆의 ‘보냄’을 눌러 되돌려 주세요.'; }
   else { link(next, todo[0], true); label.textContent = todo[0].name + '님에게 보내기'; note.textContent = sendNote + (demo ? '' : ' · ' + (on.length - todo.length) + ' / ' + on.length + '명'); }
   // 단축어로 한 번에: 아직 안 보낸 사람 모두에게. 단축어는 { list: [{ to: 번호, text: 내용 }] } 를 받아 한 명씩 보낸다
-  const allBtn = $('#m-all'), SC = String(MB.shortcut || '').trim();
+  const allBtn = $('#m-all');
   allBtn.hidden = !(SC && APPLE && !one && has && todo.length > 0);
   allBtn.textContent = todo.length > 1 ? '단축어로 ' + todo.length + '명에게 한 번에 보내기' : '단축어로 바로 보내기';   // 한 명일 때도 보인다(단축어를 시험해 볼 수 있게)
   allBtn.onclick = () => {
     if (!confirm(todo.length + '명에게 지금 문자를 보내요.\n단축어는 확인 창 없이 바로 전송하니, 내용과 받는 사람을 확인한 뒤 눌러 주세요.')) return;
-    const data = JSON.stringify({ list: todo.map(r => ({ to: r.phone.replace(/\D/g, ''), text: fill(r) })) });
-    if (!demo) location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC) + '&input=text&text=' + encodeURIComponent(data);
+    const data = todo.map(r => ({ to: r.phone.replace(/\D/g, ''), text: fill(r) }));
+    if (!demo) location.href = scUrl(data);
     setTimeout(() => { todo.forEach(r => sent.add(r.no)); keep(); paintSms(); }, demo ? 0 : 700);
   };
 }
