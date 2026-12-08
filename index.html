@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261208233112">
+<meta name="build" content="20261208234445">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261208b"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261208c"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -545,8 +545,8 @@ async function fbFind(name, phone, birth) {                     // 이름·연�
   return { ok: false, code: 'none' };
 }
 /* 저장이 끝난 뒤, 구글 시트 사본과 알림 메일은 뒤에서 따로 보내요 (신청자는 기다리지 않아요) */
-/* 새 신청 알림(ntfy 앱): "홍*동 님이 ○○을 신청하셨습니다." — 주제 이름이 공개돼 있어서(누구나 구독할 수 있어서) 이름은 가운데 글자를 가리고, 연락처는 넣지 않는다.
-   알림이 실패해도 신청에는 영향이 없다 */
+/* 새 신청 알림(ntfy 앱): "홍길동 님이 ○○을 신청하셨습니다." — 주제를 ntfy에서 예약해 계정 주인만 읽을 수 있게 해 둔 동안에만 이름을 그대로 넣는다.
+   예약이 없으면 주제 이름을 아는 누구나 읽을 수 있으니 config.js의 ntfyMask를 true로(홍*동). 연락처는 넣지 않는다. 알림이 실패해도 신청에는 영향이 없다 */
 function maskName(n) { const a = [...String(n || '').trim()]; return a.length < 2 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; }
 function objJosa(w) {                                           // 을/를: 마지막 글자의 받침에 맞춘다(숫자는 읽는 소리, 영어는 끝소리 어림)
   const s = String(w || '').replace(/[\s)\]}'"’”.!?]+$/, ''), c = s.slice(-1), k = c.charCodeAt(0);
@@ -554,7 +554,7 @@ function objJosa(w) {                                           // 을/를: 마�
   if (/[0-9]/.test(c)) return '013678'.includes(c) ? '을' : '를';
   return /(?:[lmn]|ng)$/i.test(s) ? '을' : '를';
 }
-function noticeText(name, clsName) { return maskName(name) + ' 님이 ' + clsName + objJosa(clsName) + ' 신청하셨습니다.'; }
+function noticeText(name, clsName) { return (MB.ntfyMask ? maskName(name) : String(name || '').trim()) + ' 님이 ' + clsName + objJosa(clsName) + ' 신청하셨습니다.'; }
 function notify(d, cls) {
   if (!MB.ntfy) return;
   try { fetch('https://ntfy.sh/', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
