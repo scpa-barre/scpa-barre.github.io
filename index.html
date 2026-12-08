@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261208231853">
+<meta name="build" content="20261208232411">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261205u"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261208a"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -510,7 +510,7 @@ async function fbSubmit(d) {
         currentDocument: { updateTime: live.updateTime } },
     ];
     const r = await fetch(API + ':commit' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: writes }) });
-    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; saveTicket(d, seq, cls.name); return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when, day: cls.day, time: slot(cls), badge: cls.badge }; }
+    if (r.ok) { live.counts[d.classId] = cnt; live.seq = seq; saveTicket(d, seq, cls.name); notify(seq, cls, cnt); return { ok: true, no: fmtNo(seq), name: d.name, className: cls.name, when: cls.when, day: cls.day, time: slot(cls), badge: cls.badge }; }
     const e = ((await r.json().catch(() => ({}))).error || {}).status || '';
     if (e === 'FAILED_PRECONDITION' || e === 'ABORTED') continue;   // 그 사이 다른 신청이 들어옴 → 새 숫자로 다시
     if (e === 'ALREADY_EXISTS' || e === 'PERMISSION_DENIED') {      // 서버 규칙이 거절: 그 사이 다른 신청이 들어왔거나, 정원이 찼거나, 같은 연락처가 이미 있음
@@ -545,6 +545,12 @@ async function fbFind(name, phone, birth) {                     // 이름·연�
   return { ok: false, code: 'none' };
 }
 /* 저장이 끝난 뒤, 구글 시트 사본과 알림 메일은 뒤에서 따로 보내요 (신청자는 기다리지 않아요) */
+/* 새 신청 알림(ntfy 앱): 예약 번호·수업·인원만 보낸다 — 주제 이름이 공개돼 있어서 이름·연락처 같은 개인정보는 넣지 않는다. 알림이 실패해도 신청에는 영향이 없다 */
+function notify(seq, cls, cnt) {
+  if (!MB.ntfy) return;
+  try { fetch('https://ntfy.sh/', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ topic: MB.ntfy, title: (MB.info.title || '') + ' 새 신청', message: fmtNo(seq) + ' · ' + cls.name + '\n' + cls.when + ' · ' + cnt + '/' + cls.capacity + '명', click: new URL('admin/', location.href).href }) }).catch(() => {}); } catch (e) {}
+}
 function mirror(d) {
   if (!MB.mirror) return;
   try { fetch(MB.mirror, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).catch(() => {}); } catch (e) {}
