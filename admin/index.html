@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261210235841">
+<meta name="build" content="20261211070244">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -258,7 +258,7 @@ body.wide .mfoot .mnote{background:var(--bone)}
 button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(24,56,216,.6);cursor:default}
 .live{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:currentColor;vertical-align:1px}
 /* ── 접속 통계 ── */
-.peek{border:0;background:none;color:inherit;margin:-16px 0;padding:16px 0 16px 28px;cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}   /* 오른쪽 위 'Admin' 글자. 겉보기는 그대로이고, 두 번 연속 누르면 통계가 열린다 */
+.peek{border:0;background:none;color:inherit;margin:-16px 0;padding:16px 0 16px 28px;cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}   /* 오른쪽 위 'Admin' 글자. 겉보기는 그대로이고, 빠르게 세 번 연속 누르면 통계가 열린다 */
 .sbar{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
 .sbar button{border:0;background:none;padding:10px 0 10px 12px;font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .tiles{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 20px;border-top:1px solid var(--line)}
@@ -411,7 +411,7 @@ body.wide .msg .sfoot{grid-column:1/-1}
   <div class="mfoot"><button class="mcta" id="s-save" type="button" disabled><span>변경 내용 저장</span></button><p class="mnote" id="s-note" role="status"></p></div>
 </main>
 
-<!-- ───────── 접속 통계 (신청 현황 오른쪽 위 'Admin'을 두 번 연속 누르면 열린다) ───────── -->
+<!-- ───────── 접속 통계 (신청 현황 오른쪽 위 'Admin'을 빠르게 세 번 연속 누르면 열린다) ───────── -->
 <main class="app" id="stat" hidden>
   <section class="list msg" aria-labelledby="t-title">
     <div class="mcol">
@@ -1012,7 +1012,7 @@ function fromGoogle() {                                        // 구글에서 �
 }
 
 /* ---------- 접속 통계 ----------
-   신청 페이지가 날짜별로 더해 둔 숫자(Firestore의 stats/한국 시간 날짜)를 읽어 보여 준다. 여는 곳: 신청 현황 오른쪽 위 'Admin' 글자를 두 번 연속 누르기(따로 버튼은 없다).
+   신청 페이지가 날짜별로 더해 둔 숫자(Firestore의 stats/한국 시간 날짜)를 읽어 보여 준다. 여는 곳: 신청 현황 오른쪽 위 'Admin' 글자를 빠르게 세 번 연속 누르기(따로 버튼은 없다).
    문서 한 장의 모양: pv 조회수 · uv 방문자 · nv 처음 온 방문자 · dur/durN 머문 시간 합(초)/횟수 · h 시간대(h00~h23) · r 들어온 경로 · g 지역 · d 기기 · o 운영체제 · b 브라우저 · f 신청 단계 */
 let STATS = null, sRange = 7, sBusy = false, sErr = '', sAt = 0, sWipe = false;
 let loadStats = async () => demoStats();                        // 불러오기(로그인하면 실제 읽기로 바뀜)
@@ -1158,7 +1158,7 @@ function tipShow(t) {
   figs.addEventListener('click', e => { const t = pick(e); if (t) tipShow(t); });
   document.addEventListener('pointerdown', e => { if (!pick(e)) tipHide(); });
   addEventListener('scroll', tipHide, { passive: true }); addEventListener('resize', tipHide); }
-{ let last = 0; $('#stat-open').addEventListener('click', () => { const now = Date.now(); if (now - last < 600) { last = 0; view('stat'); } else last = now; }); }   // 0.6초 안에 두 번 연속 눌러야 열린다(한 번은 아무 일도 없다)
+{ let last = 0, n = 0; $('#stat-open').addEventListener('click', () => { const now = Date.now(); n = now - last < 600 ? n + 1 : 1; last = now; if (n >= 3) { n = last = 0; view('stat'); } }); }   // 0.6초 안쪽 간격으로 세 번 연속 눌러야 열린다(한두 번은 아무 일도 없다)
 $('#t-back').addEventListener('click', () => { tipHide(); view('app'); });
 $('#t-reload').addEventListener('click', openStats);
 $('#t-reset').addEventListener('click', () => {                 // 맨 아래 구석의 '통계 초기화': 한 번 더 묻고, 쌓인 날짜별 숫자를 전부 지운다
