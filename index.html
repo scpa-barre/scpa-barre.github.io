@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261208234445">
+<meta name="build" content="20261210230912">
 <title>MEN’S BARRE 원데이 클래스 신청</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +64,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=20261208c"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="config.js?v=20261210a"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 </head>
 <body class="tone-blue">
 <main class="app" id="app">
@@ -564,6 +564,73 @@ function mirror(d) {
   if (!MB.mirror) return;
   try { fetch(MB.mirror, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).catch(() => {}); } catch (e) {}
 }
+/* ---------- 접속 통계 (화면에는 아무것도 보이지 않아요) ----------
+   '누가' 왔는지는 남기지 않고 '몇 번'인지만 날짜별로 더해요: 조회수 · 방문자 수 · 시간대 · 들어온 경로 · 기기 종류 · 신청 단계 · 머문 시간.
+   이름·연락처·IP 주소·기기 고유값은 보내지 않아요. 이 브라우저에는 "오늘 이미 셌다"는 표시만 남겨요(mb-seen 등).
+   관리자 페이지에 로그인한 적 있는 기기(운영자)와 자동 수집 프로그램은 세지 않아요. 저장하는 곳: Firestore의 stats/날짜(한국 시간) */
+const kstNow = () => new Date(Date.now() + 9 * 3600e3);
+const statDay = () => kstNow().toISOString().slice(0, 10);
+const store = (box, k, v) => { try { if (v === undefined) return box.getItem(k) || ''; box.setItem(k, v); } catch (e) {} return ''; };
+function statOff() {
+  if (!FB || MB.stats === false) return true;
+  if ((navigator.webdriver && !window.__mbStat) || /bot|crawl|spider|preview|scrap|headless|lighthouse/i.test(navigator.userAgent || '')) return true;
+  return store(localStorage, 'mb-admin') === '1';
+}
+function statSend(k, incs) {                                    // k: 이번에 올리는 칸 이름(서버 규칙이 이것과 대조해 한 칸씩만 올리게 한다) · incs: [칸, 더할 값]
+  if (statOff()) return;
+  const day = statDay(), used = store(localStorage, 'mb-statn').split(':');
+  const n = used[0] === day ? Number(used[1]) || 0 : 0;
+  if (n >= 60) return;                                          // 한 브라우저가 하루에 보낼 수 있는 횟수(오작동으로 계속 보내는 일을 막는다)
+  store(localStorage, 'mb-statn', day + ':' + (n + 1));
+  const kf = {}; Object.keys(k).forEach(a => { kf[a] = { stringValue: k[a] }; });
+  const body = { writes: [{ update: { name: DOCS + '/stats/' + day, fields: { k: { mapValue: { fields: kf } } } }, updateMask: { fieldPaths: ['k'] },
+    updateTransforms: incs.map(x => ({ fieldPath: x[0], increment: { integerValue: String(x[1] || 1) } })) }] };
+  try { fetch(API + ':commit' + KEY, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {}); } catch (e) {}
+}
+function statWho() {                                            // 들어온 경로 · 기기 · 운영체제 · 브라우저를 몇 가지 종류로만 나눈다
+  const ua = navigator.userAgent || ''; let host = '';
+  try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  const app = /Instagram/i.test(ua) ? 'insta' : /KAKAOTALK/i.test(ua) ? 'kakao' : /NAVER\(inapp/i.test(ua) ? 'naver' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'fb' : '';
+  const r = app || (/instagram\.com$/i.test(host) ? 'insta' : /kakao/i.test(host) ? 'kakao' : /naver\.com$/i.test(host) ? 'naver' : /(^|\.)google\./i.test(host) ? 'google'
+    : /facebook\.com$|fb\.com$/i.test(host) ? 'fb' : !host || host === location.hostname ? 'direct' : 'etc');
+  const pad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1), ios = pad || /iPhone|iPod/i.test(ua), and = /Android/i.test(ua);
+  const d = pad || (and && !/Mobile/i.test(ua)) ? 'tablet' : ios || and || /Mobi/i.test(ua) ? 'mobile' : 'desktop';
+  const o = ios ? 'ios' : and ? 'android' : /Windows/i.test(ua) ? 'win' : /Macintosh|Mac OS X/i.test(ua) ? 'mac' : 'etc';
+  const b = app || (/SamsungBrowser/i.test(ua) ? 'samsung' : /Whale/i.test(ua) ? 'whale' : /Edg(e|A|iOS)?\//i.test(ua) ? 'edge' : /Chrome\/|CriOS/i.test(ua) ? 'chrome' : /Safari\//i.test(ua) ? 'safari' : 'etc');
+  return { r: r, d: d, o: o, b: b };
+}
+function statView() {                                           // 페이지를 열 때 한 번: 조회수 +1, 오늘 처음이면 방문자 +1
+  if (statOff()) return;
+  if (Date.now() - (Number(store(sessionStorage, 'mb-pv')) || 0) < 3000) return;   // 새 버전을 받아 스스로 다시 연 직후는 한 번으로 친다
+  const day = statDay(), hh = 'h' + String(kstNow().getUTCHours()).padStart(2, '0');
+  const k = { h: hh }, incs = [['pv'], ['h.' + hh]];
+  if (store(localStorage, 'mb-seen') !== day) {
+    const w = statWho(); Object.assign(k, w);
+    incs.push(['uv'], ['r.' + w.r], ['d.' + w.d], ['o.' + w.o], ['b.' + w.b]);
+    if (!store(localStorage, 'mb-ever')) incs.push(['nv']);
+  }
+  statSend(k, incs);
+  store(localStorage, 'mb-seen', day); store(localStorage, 'mb-ever', '1'); store(sessionStorage, 'mb-pv', String(Date.now()));
+}
+const statDone = new Set();
+function statStep(s) {                                          // 신청 단계: 같은 브라우저에서 하루에 한 번씩만 센다
+  if (statOff() || statDone.has(s)) return;
+  statDone.add(s);
+  const day = statDay(), had = store(localStorage, 'mb-step').split(':'), list = had[0] === day && had[1] ? had[1].split(',') : [];
+  if (list.includes(s)) return;
+  store(localStorage, 'mb-step', day + ':' + list.concat(s).join(','));
+  statSend({ f: s }, [['f.' + s]]);
+}
+let statFrom = Date.now(), statHides = 0;                       // 머문 시간: 화면이 보이는 동안만 잰다
+function statHide() {
+  if (!statFrom) return;
+  const sec = Math.round((Date.now() - statFrom) / 1000); statFrom = 0;
+  if (sec < 1 || statHides >= 5) return;
+  statSend({}, [['dur', Math.min(1800, sec)]].concat(statHides++ ? [] : [['durN', 1]]));
+}
+addEventListener('pagehide', statHide);
+document.addEventListener('visibilitychange', () => { if (document.hidden) statHide(); else if (!statFrom) statFrom = Date.now(); });
+
 /* 누가 신청하면 열려 있는 다른 화면의 남은 자리도 바로 바뀌게 (첫 화면이 뜬 뒤에 천천히 불러와요) */
 let liveOn = false;
 function goLive() {
@@ -619,6 +686,7 @@ function go(id, back) {
   if (h) h.focus({ preventScroll: true });
   fitLines();
   if (id === 's-intro') fresh();                                 // 첫 화면으로 돌아오면 새 버전이 있는지 확인
+  const step = { s1: 'start', s2: 's2', s3: 's3', 's-find': 'find' }[id]; if (step && !back) statStep(step);
 }
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go(b.dataset.back, true)));
 
@@ -809,9 +877,11 @@ $('#submit').addEventListener('click', () => {
   const btn = $('#submit'); btn.disabled = true; btn.innerHTML = '<span class="spin" aria-hidden="true"></span>신청하는 중…';
   const data = { name: el.name.value.trim(), phone: el.phone.value, birth: Number(el.birth.value), classId: S.cls, level: S.level,
                  note: el.note.value.trim(), healthAgree: el.note.value.trim() !== '' && HEALTH.chk.checked, agree: agreed() };
+  statStep('send');
   api('submit', data).then(res => {
     if (res && res.ok) {
       if (FB) mirror(data);
+      statStep('done');
       showTicket({ name: res.name || data.name, className: res.className, day: res.day, time: res.time, when: res.when, badge: res.badge, no: res.no }, false);
       return;
     }
@@ -928,6 +998,7 @@ $('#home').addEventListener('click', () => {
 /* ---------- 시작 · 잔여석은 실시간 반영(연결이 안 될 때만 30초마다 다시 확인) ---------- */
 if (demo) $('#demo').hidden = false;
 boot();
+statView();
 setInterval(() => { if (!liveOn && !document.hidden && S.screen !== 's-done' && !S.busy) refresh().catch(() => {}); }, 30000);
 setInterval(() => { if (liveOn && !document.hidden && S.screen !== 's-done' && !S.busy) renderStatus(buildStatus()); }, 60000);   // 열어 둔 사이에 수업이 시작하면 신청을 닫는다
 /* 새 버전이 올라와 있으면 스스로 다시 연다 (첫 화면에 있을 때만: 입력하던 내용이 지워지지 않게) */

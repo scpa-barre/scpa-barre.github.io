@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261208234445">
+<meta name="build" content="20261210230912">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -257,6 +257,56 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .addbtn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:14px;border:1px dashed var(--blue);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
 button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(24,56,216,.6);cursor:default}
 .live{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:currentColor;vertical-align:1px}
+/* ── 접속 통계 ── */
+.peek{border:0;background:none;color:inherit;margin:-16px 0;padding:16px 0 16px 28px;cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}   /* 오른쪽 위 'Admin' 글자. 겉보기는 그대로이고, 두 번 연속 누르면 통계가 열린다 */
+.sbar{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--soft)}
+.sbar button{border:0;background:none;padding:10px 0 10px 12px;font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tiles{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 20px;border-top:1px solid var(--line)}
+.tile{padding:14px 0 13px;border-bottom:1px solid var(--line);min-width:0}
+.tile dt{font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;line-height:1.3;color:var(--soft)}
+.tile dd{margin-top:9px;font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;font-size:30px;line-height:.9;letter-spacing:-.02em;white-space:nowrap}
+.tile dd small{margin-left:3px;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-stretch:100%;font-size:13px;letter-spacing:0}
+.fig{margin-top:34px}
+.msg .mcol+.mcol .fig:first-child{margin-top:30px}
+body.wide .msg .mcol+.mcol .fig:first-child{margin-top:58px}
+.fig h2{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;line-height:1.35}
+.fig .cap{margin-top:2px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:var(--soft)}
+.chart{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}
+.yax{height:132px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--soft)}
+.yax span{font-size:10px;letter-spacing:.04em;transform:translateY(-50%)}
+.yax span:last-child{transform:translateY(50%)}
+.plot{position:relative;height:132px;border-bottom:1px solid var(--line)}
+.plot::before,.plot::after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(24,56,216,.16)}
+.plot::before{top:0}.plot::after{top:50%}
+.cols{position:absolute;inset:0;display:flex;align-items:stretch;z-index:1}
+.col{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.col i{display:block;width:100%;max-width:24px;height:calc(var(--v)*100%);min-height:2px;background:var(--blue);border-radius:4px 4px 0 0}
+.col i.zero{min-height:0}
+.col:hover i,.col:focus-visible i,.col.on i{background:var(--navy)}
+.col:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.col b{position:absolute;left:50%;bottom:calc(var(--v)*100% + 5px);transform:translateX(-50%);font-family:'DM Mono',ui-monospace,monospace;font-weight:400;font-size:11px;line-height:1;white-space:nowrap;pointer-events:none}
+.xax{grid-column:2;display:flex;margin-top:7px;height:12px;color:var(--soft)}
+.xax span{flex:1;min-width:0;display:flex;justify-content:center;font-size:10px;letter-spacing:.04em;white-space:nowrap}
+.hbars{margin-top:14px;list-style:none;border-top:1px solid var(--line)}
+.hbars li{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:0 12px;min-height:46px;padding:7px 0;border-bottom:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.3}
+.hbars .hl small{display:block;margin-top:1px;font-size:12px;color:var(--soft)}
+.hbars .hb{display:flex;align-items:center;gap:8px;min-width:0}
+.hbars .hb i{flex:none;display:block;width:calc(var(--v)*(100% - 58px));min-width:2px;height:14px;background:var(--blue);border-radius:0 4px 4px 0}
+.hbars .hb i.zero{min-width:0}
+.hbars .hb b{font-family:'DM Mono',ui-monospace,monospace;font-weight:400;font-size:13px;white-space:nowrap}
+.hbars li:hover .hb i{background:var(--navy)}
+.fnote{margin-top:10px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.55;color:var(--soft)}
+.tbl{margin-top:12px;font-family:'Noto Sans KR',sans-serif;font-size:13px}
+.tbl summary{display:inline-block;padding:8px 0;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}
+.tbl summary::-webkit-details-marker{display:none}
+.tbl table{width:100%;margin-top:4px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:8px 0;border-bottom:1px solid rgba(24,56,216,.2);text-align:right;font-weight:400}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-weight:500;color:var(--soft)}
+.tip{position:absolute;z-index:5;left:0;top:0;max-width:220px;padding:9px 12px 10px;background:var(--blue);color:var(--bone);font-family:'Noto Sans KR',sans-serif;font-size:12px;line-height:1.5;pointer-events:none;box-shadow:0 10px 24px -10px rgba(4,12,80,.6)}
+.tip b{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.tip span{display:block;white-space:nowrap}
+#stat{position:relative}
 </style>
 </head>
 <body class="gate">
@@ -264,7 +314,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <!-- ───────── 현황 요약 ───────── -->
   <section class="hero" aria-labelledby="h-title">
     <p class="demo" id="demo" hidden>미리보기 · 예시 데이터</p>
-    <div class="head"><span class="mono">THE LAB</span><span class="mono">Admin</span></div>
+    <div class="head"><span class="mono">THE LAB</span><button class="mono peek" id="stat-open" type="button">Admin</button></div>
     <div class="rule"></div>
     <div class="brand">
       <h1 class="lock" id="h-title"><span class="mens">Men’s</span> <span class="barre">BARRE</span></h1>
@@ -357,6 +407,38 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   <div class="mfoot"><button class="mcta" id="s-save" type="button" disabled><span>변경 내용 저장</span></button><p class="mnote" id="s-note" role="status"></p></div>
 </main>
 
+<!-- ───────── 접속 통계 (신청 현황 오른쪽 위 'Admin'을 두 번 연속 누르면 열린다) ───────── -->
+<main class="app" id="stat" hidden>
+  <section class="list msg" aria-labelledby="t-title">
+    <div class="mcol">
+      <div class="mhead">
+        <button class="mback" id="t-back" type="button" aria-label="신청 현황으로 돌아가기"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="mono">Stats</span>
+      </div>
+      <div class="mrule"></div>
+      <p class="mdisp" aria-hidden="true">Your visitors</p>
+      <h1 class="mtitle" id="t-title">접속 통계</h1>
+      <p class="mdesc">신청 페이지를 연 횟수를 날짜별로 더한 숫자예요. 방문자는 같은 브라우저를 하루에 한 번만 세고, 관리자 페이지에 로그인한 기기는 세지 않아요. 누가 열었는지는 남기지 않아요.</p>
+      <div class="tabs" id="t-range" role="group" aria-label="기간"></div>
+      <div class="sbar"><span id="t-when" role="status"></span><button type="button" id="t-reload">새로고침</button></div>
+      <dl class="tiles" id="t-tiles"></dl>
+      <p class="empty" id="t-empty" hidden></p>
+    </div>
+    <div class="mcol" id="t-figs">
+      <section class="fig" id="t-day"><h2>일별 조회수</h2><p class="cap" id="t-day-cap"></p><div class="chart" id="t-day-chart"></div>
+        <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th scope="col">날짜</th><th scope="col">조회수</th><th scope="col">방문자</th><th scope="col">신청 완료</th></tr></thead><tbody id="t-day-rows"></tbody></table></details></section>
+      <section class="fig"><h2>시간대별 조회수</h2><p class="cap" id="t-hour-cap"></p><div class="chart" id="t-hour-chart"></div>
+        <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th scope="col">시간대</th><th scope="col">조회수</th></tr></thead><tbody id="t-hour-rows"></tbody></table></details></section>
+      <section class="fig"><h2>신청 단계</h2><p class="cap">방문자 가운데 각 화면까지 간 사람 수</p><ol class="hbars" id="t-funnel"></ol><p class="fnote" id="t-funnel-note" hidden></p></section>
+      <section class="fig"><h2>들어온 경로</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-ref"></ol></section>
+      <section class="fig"><h2>기기</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-dev"></ol></section>
+      <section class="fig"><h2>운영체제</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-os"></ol></section>
+      <section class="fig"><h2>브라우저</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-brow"></ol></section>
+    </div>
+  </section>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
+
 <!-- 로그인 전 · 관리자가 아닐 때 -->
 <main class="deny" id="gate">
   <div class="head"><span class="mono">THE LAB</span><span class="mono">Admin</span></div>
@@ -378,7 +460,7 @@ button.mcta:disabled{background:none;border-color:rgba(24,56,216,.4);color:rgba(
   </div>
 </div>
 
-<script src="../config.js?v=20261208c"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
+<script src="../config.js?v=20261210a"></script>   <!-- config.js를 고치면 v= 뒤 값을 바꿔 주세요(예전 값이 남아 보이지 않게) -->
 <script type="module">
 /* 신청자 정보는 Firestore에 있고, 보안 규칙에 등록된 관리자 구글 계정으로 로그인했을 때만 읽을 수 있어요.
    (이 파일에는 관리자 이메일이나 신청자 정보가 들어 있지 않아요) */
@@ -412,7 +494,7 @@ fit(); addEventListener('resize', fit);
 let ROWS = null, COUNTS = null, CFG = null, FILTER = 'all', openId = null, askId = null, busyId = null, fixT = 0, VIEW = 'app';
 
 /* ---------- 화면 ---------- */
-function show(app) { ['app', 'sms', 'set'].forEach(v => { $('#' + v).hidden = !app || VIEW !== v; }); $('#gate').hidden = app; document.body.classList.toggle('gate', !app); document.body.classList.toggle('sms', app && VIEW !== 'app'); }
+function show(app) { ['app', 'sms', 'set', 'stat'].forEach(v => { $('#' + v).hidden = !app || VIEW !== v; }); $('#gate').hidden = app; document.body.classList.toggle('gate', !app); document.body.classList.toggle('sms', app && VIEW !== 'app'); }
 function gate(state, info) {
   VIEW = 'app'; show(false);
   const go = $('#go'), who = $('#g-who'), err = $('#g-err');
@@ -812,7 +894,7 @@ function paintSms() {
     location.href = scUrl(data);
   };
 }
-function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'app') fresh(); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } }
+function view(v) { VIEW = v; show(true); scrollTo(0, 0); if (v === 'app') fresh(); if (v === 'sms') { $('#m-text').value = body(); paintSms(); grow(); } if (v === 'set') { draft(); paintSet(); } if (v === 'stat') openStats(); }
 function compose(r) { M.one = r.id; M.oneText = ''; M.onePick = null; view('sms'); }   // 한 명에게: 신청자 목록의 '문자' 버튼
 $('#sms-open').addEventListener('click', () => { M.one = null; view('sms'); });
 $('#m-back').addEventListener('click', () => view('app'));
@@ -923,6 +1005,167 @@ function fromGoogle() {                                        // 구글에서 �
   return { idToken: tok };
 }
 
+/* ---------- 접속 통계 ----------
+   신청 페이지가 날짜별로 더해 둔 숫자(Firestore의 stats/한국 시간 날짜)를 읽어 보여 준다. 여는 곳: 신청 현황 오른쪽 위 'Admin' 글자를 두 번 연속 누르기(따로 버튼은 없다).
+   문서 한 장의 모양: pv 조회수 · uv 방문자 · nv 처음 온 방문자 · dur/durN 머문 시간 합(초)/횟수 · h 시간대(h00~h23) · r 들어온 경로 · d 기기 · o 운영체제 · b 브라우저 · f 신청 단계 */
+let STATS = null, sRange = 7, sBusy = false, sErr = '', sAt = 0;
+let loadStats = async () => demoStats();                        // 불러오기(로그인하면 실제 읽기로 바뀜)
+const num = v => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0);       // 숫자가 아닌 값이 들어 있어도 0으로 본다
+const sDay = back => new Date(Date.now() + 9 * 3600e3 - back * 864e5).toISOString().slice(0, 10);   // 한국 시간 날짜(back일 전)
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const dayShort = d => Number(d.slice(5, 7)) + '.' + Number(d.slice(8, 10));
+const dayFull = d => dayShort(d) + ' (' + WEEK[new Date(d + 'T00:00:00Z').getUTCDay()] + ')';
+const RANGES = [[1, '오늘'], [7, '7일'], [30, '30일'], [0, '전체']];
+const SRC = { insta: '인스타그램', kakao: '카카오톡', naver: '네이버', google: '구글', fb: '페이스북', direct: '직접 열기', etc: '그 밖의 사이트' };
+const SRCSUB = { direct: '문자·QR·주소 입력' };
+const DEV = { mobile: '휴대폰', tablet: '태블릿', desktop: 'PC' };
+const OSN = { ios: 'iPhone·iPad', android: 'Android', win: 'Windows', mac: 'Mac', etc: '기타' };
+const BRW = { insta: '인스타그램 앱', kakao: '카카오톡 앱', naver: '네이버 앱', fb: '페이스북 앱', samsung: '삼성 인터넷', whale: '웨일', edge: 'Edge', chrome: 'Chrome', safari: 'Safari', etc: '기타' };
+function sDays() {                                              // 고른 기간의 날짜들(오래된 날 → 오늘)
+  if (sRange) return Array.from({ length: sRange }, (_, i) => sDay(sRange - 1 - i));
+  const today = sDay(0), first = Object.keys(STATS || {}).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && d <= today).sort()[0] || today, out = [];
+  for (let t = Math.max(Date.parse(first + 'T00:00:00Z'), Date.parse(today + 'T00:00:00Z') - 119 * 864e5); t <= Date.parse(today + 'T00:00:00Z'); t += 864e5) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;                                                   // '전체'는 길어도 최근 120일
+}
+function sSum(days) {
+  const T = { pv: 0, uv: 0, nv: 0, dur: 0, durN: 0, h: Array(24).fill(0), r: {}, d: {}, o: {}, b: {}, f: {} };
+  days.forEach(day => {
+    const x = (STATS || {})[day]; if (!x) return;
+    ['pv', 'uv', 'nv', 'dur', 'durN'].forEach(k => { T[k] += num(x[k]); });
+    for (let i = 0; i < 24; i++) T.h[i] += num((x.h || {})['h' + String(i).padStart(2, '0')]);
+    ['r', 'd', 'o', 'b', 'f'].forEach(m => { const g = x[m]; if (g && typeof g === 'object') Object.keys(g).forEach(k => { T[m][k] = (T[m][k] || 0) + num(g[k]); }); });
+  });
+  return T;
+}
+const niceMax = m => {                                         // 세로축 끝값: 값보다 조금 큰 깔끔한 수(절반도 정수가 되게)
+  if (m <= 4) return 4; if (m <= 10) return m <= 6 ? 6 : m <= 8 ? 8 : 10;
+  const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
+  return (p >= 100 ? [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 1.2, 1.6, 2, 3, 4, 5, 6, 8, 10]).find(s => f <= s) * p;
+};
+/* 세로 막대 차트. items: [{ v 값, x 가로축 글자(없으면 ''), tip: { v, lines } }] */
+function columns(box, items) {
+  box.textContent = '';
+  const top = Math.max(0, ...items.map(i => i.v)), max = niceMax(top), y = mk('div', 'yax'), plot = mk('div', 'plot'), cols = mk('div', 'cols'), xax = mk('div', 'xax');
+  [max, max / 2, 0].forEach(n => y.append(mk('span', 'mono', fmtN(n))));
+  let peak = false;
+  items.forEach(it => {
+    const b = mk('button', 'col'), i = mk('i', it.v ? '' : 'zero'); b.type = 'button'; b.style.setProperty('--v', (it.v / max).toFixed(4));
+    b.dataset.tip = JSON.stringify(it.tip); b.setAttribute('aria-label', [it.tip.v].concat(it.tip.lines).join(', ')); b.append(i);
+    if (top > 0 && it.v === top && !peak) { peak = true; b.append(mk('b', '', fmtN(it.v))); }     // 가장 높은 막대에만 숫자를 적는다
+    cols.append(b); xax.append(mk('span', 'mono', it.x || ''));
+  });
+  plot.append(cols); box.append(y, plot, xax);
+}
+/* 가로 막대 목록. rows: [{ label, sub 작은 글자, v, tip }] · base: 막대 길이의 기준(100%) */
+function hbars(list, rows, base) {
+  list.textContent = '';
+  if (!rows.length) { const li = mk('li'); li.append(mk('span', 'hl', '기록 없음')); list.append(li); return; }
+  rows.forEach(r => {
+    const li = mk('li'), hl = mk('span', 'hl', r.label), hb = mk('span', 'hb'), i = mk('i', r.v ? '' : 'zero');
+    if (r.sub) hl.append(mk('small', '', r.sub));
+    i.style.setProperty('--v', base ? Math.min(1, r.v / base).toFixed(4) : 0); hb.append(i, mk('b', '', fmtN(r.v)));
+    if (r.tip) { li.dataset.tip = JSON.stringify(r.tip); li.tabIndex = 0; }
+    li.append(hl, hb); list.append(li);
+  });
+}
+const share = (v, all) => (all ? Math.round(v / all * 100) + '%' : '');
+function shareRows(group, names, all, subs) {                   // 많은 순서로, 0인 것은 뺀다
+  return Object.keys(group).filter(k => group[k] > 0).sort((a, b) => group[b] - group[a])
+    .map(k => ({ label: names[k] || '기타', sub: subs && subs[k] || '', v: group[k], tip: { v: fmtN(group[k]) + '명', lines: [(names[k] || '기타') + ' · 방문자의 ' + share(group[k], all)] } }));
+}
+function paintStats() {
+  const box = $('#t-range'); box.textContent = '';
+  RANGES.forEach(r => { const b = mk('button', 'tab', r[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(sRange === r[0])); b.addEventListener('click', () => { sRange = r[0]; tipHide(); paintStats(); }); box.append(b); });
+  $('#t-when').textContent = sBusy ? '불러오는 중…' : sErr ? '' : sAt ? fmtAt(sAt).slice(6) + ' 기준' : '';
+  $('#t-reload').disabled = sBusy;
+  const days = sDays(), T = sSum(days), any = STATS && Object.keys(STATS).some(d => num(STATS[d].pv) > 0), empty = $('#t-empty');
+  empty.hidden = !(sErr || (STATS && !any));
+  empty.textContent = sErr || '아직 기록이 없어요. 신청 페이지가 열리면 여기에 쌓이기 시작해요.';
+  $('#t-tiles').hidden = $('#t-figs').hidden = !STATS || !any;
+  if (!STATS || !any) return;
+  /* 숫자 요약 */
+  const done = T.f.done || 0, sec = T.durN ? Math.round(T.dur / T.durN) : 0, tiles = $('#t-tiles'); tiles.textContent = '';
+  [['조회수', fmtN(T.pv), '회'], ['방문자', fmtN(T.uv), '명'], ['신청 완료', fmtN(done), '명'], ['방문자 대비 신청', T.uv ? (done / T.uv * 100).toFixed(1) : '–', T.uv ? '%' : ''],
+   ['평균 머문 시간', T.durN ? (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + (sec % 60) + '초' : '–', ''], ['처음 온 방문자', fmtN(T.nv), '명']].forEach(t => {
+    const d = mk('div', 'tile'), dd = mk('dd', '', t[1]); if (t[2]) dd.append(mk('small', '', t[2])); d.append(mk('dt', '', t[0]), dd); tiles.append(d);
+  });
+  /* 일별 (하루만 볼 때는 위 숫자와 같으므로 숨긴다) */
+  $('#t-day').hidden = days.length < 2;
+  if (days.length >= 2) {
+    const step = Math.ceil(days.length / 6);
+    $('#t-day-cap').textContent = dayFull(days[0]) + ' ~ ' + dayFull(days[days.length - 1]);
+    const rows = days.map(d => { const x = (STATS || {})[d] || {}; return { d: d, pv: num(x.pv), uv: num(x.uv), done: num((x.f || {}).done) }; });
+    columns($('#t-day-chart'), rows.map((r, i) => ({ v: r.pv, x: days.length <= 8 || (days.length - 1 - i) % step === 0 ? dayShort(r.d) : '',
+      tip: { v: '조회수 ' + fmtN(r.pv), lines: [dayFull(r.d), '방문자 ' + fmtN(r.uv) + ' · 신청 완료 ' + fmtN(r.done)] } })));
+    const tb = $('#t-day-rows'); tb.textContent = '';
+    rows.slice().reverse().forEach(r => { const tr = mk('tr'); [dayFull(r.d), fmtN(r.pv), fmtN(r.uv), fmtN(r.done)].forEach(c => tr.append(mk('td', '', c))); tb.append(tr); });
+  }
+  /* 시간대별 */
+  $('#t-hour-cap').textContent = (days.length < 2 ? dayFull(days[0]) : days.length + '일 합계') + ' · 한국 시간';
+  columns($('#t-hour-chart'), T.h.map((v, i) => ({ v: v, x: i % 6 === 0 || i === 23 ? i + '시' : '', tip: { v: '조회수 ' + fmtN(v), lines: [i + '시 ~ ' + (i + 1) + '시'] } })));
+  const hb = $('#t-hour-rows'); hb.textContent = '';
+  T.h.forEach((v, i) => { const tr = mk('tr'); [i + '시', fmtN(v)].forEach(c => tr.append(mk('td', '', c))); hb.append(tr); });
+  /* 신청 단계 */
+  const FN = T.f, base = Math.max(T.uv, FN.start || 0, 1);
+  hbars($('#t-funnel'), [['방문자', T.uv], ['기본 정보', FN.start || 0], ['수업 선택', FN.s2 || 0], ['확인 및 동의', FN.s3 || 0], ['신청 완료', FN.done || 0]]
+    .map((r, i) => ({ label: r[0], sub: i && T.uv ? share(r[1], T.uv) : '', v: r[1], tip: { v: fmtN(r[1]) + '명', lines: [i ? r[0] + ' 화면까지 간 방문자' : '신청 페이지를 연 방문자'].concat(i && T.uv ? ['방문자의 ' + share(r[1], T.uv)] : []) } })), base);
+  const lost = Math.max(0, (FN.send || 0) - (FN.done || 0)), notes = [];
+  if (FN.find) notes.push('예약 조회를 연 방문자 ' + fmtN(FN.find) + '명');
+  if (lost) notes.push('신청 완료하기를 눌렀지만 완료되지 않은 방문자 ' + fmtN(lost) + '명');
+  $('#t-funnel-note').hidden = !notes.length; $('#t-funnel-note').textContent = notes.join(' · ');
+  /* 들어온 경로 · 기기 · 브라우저 */
+  hbars($('#t-ref'), shareRows(T.r, SRC, T.uv, SRCSUB), Math.max(1, ...Object.values(T.r)));
+  hbars($('#t-dev'), shareRows(T.d, DEV, T.uv), Math.max(1, ...Object.values(T.d)));
+  hbars($('#t-os'), shareRows(T.o, OSN, T.uv), Math.max(1, ...Object.values(T.o)));
+  hbars($('#t-brow'), shareRows(T.b, BRW, T.uv), Math.max(1, ...Object.values(T.b)));
+}
+async function openStats() {
+  if (sBusy) return;
+  sBusy = true; paintStats();                                    // 다시 불러오는 동안 앞의 화면은 그대로 둔다
+  try { STATS = await loadStats(); sAt = Date.now(); sErr = ''; }
+  catch (e) { sErr = e && e.code === 'permission-denied' ? '통계를 읽을 권한이 없어요. Firestore 규칙에 통계 항목이 아직 없을 수 있어요.' : '통계를 불러오지 못했어요. 잠시 후 새로고침을 눌러 주세요.'; }
+  sBusy = false; if (VIEW === 'stat') paintStats();
+}
+/* 막대에 올리거나(마우스) 누르면(터치) 뜨는 설명 */
+let tipOn = null;
+function tipHide() { $('#tip').hidden = true; if (tipOn) tipOn.classList.remove('on'); tipOn = null; }
+function tipShow(t) {
+  const tip = $('#tip'), d = JSON.parse(t.dataset.tip), z = parseFloat(document.documentElement.style.getPropertyValue('--fit')) || 1;
+  if (tipOn && tipOn !== t) tipOn.classList.remove('on');
+  tipOn = t; t.classList.add('on'); tip.textContent = ''; tip.append(mk('b', '', d.v)); d.lines.forEach(s => tip.append(mk('span', '', s))); tip.hidden = false;
+  const host = $('#stat').getBoundingClientRect(), r = t.getBoundingClientRect(), tw = tip.getBoundingClientRect().width / z, th = tip.getBoundingClientRect().height / z, W = host.width / z;
+  const x = Math.max(8, Math.min(W - tw - 8, ((r.left + r.width / 2) - host.left) / z - tw / 2)), above = (r.top - host.top) / z - th - 8;
+  tip.style.left = x + 'px'; tip.style.top = (above < 4 ? (r.bottom - host.top) / z + 8 : above) + 'px';
+}
+{ const figs = $('#t-figs'), pick = e => e.target.closest && e.target.closest('[data-tip]');
+  figs.addEventListener('pointerover', e => { const t = pick(e); if (t) tipShow(t); });
+  figs.addEventListener('pointerout', e => { const t = pick(e); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) tipHide(); });
+  figs.addEventListener('focusin', e => { const t = pick(e); if (t) tipShow(t); });
+  figs.addEventListener('focusout', tipHide);
+  figs.addEventListener('click', e => { const t = pick(e); if (t) tipShow(t); });
+  document.addEventListener('pointerdown', e => { if (!pick(e)) tipHide(); });
+  addEventListener('scroll', tipHide, { passive: true }); addEventListener('resize', tipHide); }
+{ let last = 0; $('#stat-open').addEventListener('click', () => { const now = Date.now(); if (now - last < 600) { last = 0; view('stat'); } else last = now; }); }   // 0.6초 안에 두 번 연속 눌러야 열린다(한 번은 아무 일도 없다)
+$('#t-back').addEventListener('click', () => { tipHide(); view('app'); });
+$('#t-reload').addEventListener('click', openStats);
+function demoStats() {                                          // 미리보기용 예시 숫자(최근 30일)
+  const out = {}; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const split = (n, parts) => { const o = {}; let left = n; parts.forEach((p, i) => { const v = i === parts.length - 1 ? left : Math.min(left, Math.round(n * p[1])); if (v > 0) o[p[0]] = v; left -= v; }); return o; };
+  const HOUR = [1, 0, 0, 0, 0, 0, 1, 2, 4, 5, 5, 6, 9, 8, 5, 4, 4, 5, 6, 7, 9, 12, 11, 5];
+  for (let i = 29; i >= 0; i--) {
+    const pv = Math.round((i > 18 ? 5 : 22 + (18 - i) * 5) * (.6 + rnd() * .8)), uv = Math.max(1, Math.round(pv * (.6 + rnd() * .15))), h = {}; let left = pv;
+    HOUR.forEach((w, k) => { const v = k === 23 ? left : Math.min(left, Math.round(pv * w / 109 * (.6 + rnd() * .8))); if (v > 0) h['h' + String(k).padStart(2, '0')] = v; left -= v; });
+    const start = Math.round(uv * .36), s2 = Math.round(start * .8), s3 = Math.round(s2 * .78), done = Math.round(s3 * .6);
+    out[sDay(i)] = { pv: pv, uv: uv, nv: Math.round(uv * .8), dur: uv * (40 + Math.round(rnd() * 50)), durN: uv, h: h,
+      r: split(uv, [['insta', .56], ['kakao', .22], ['direct', .12], ['naver', .05], ['etc', 0]]), d: split(uv, [['mobile', .86], ['desktop', .1], ['tablet', 0]]),
+      o: split(uv, [['ios', .58], ['android', .3], ['win', .07], ['mac', 0]]), b: split(uv, [['insta', .5], ['kakao', .2], ['safari', .14], ['chrome', .1], ['samsung', 0]]),
+      f: { start: start, s2: s2, s3: s3, send: done + (i % 7 === 0 ? 1 : 0), done: done, find: Math.round(uv * .04) } };
+  }
+  return out;
+}
+
 /* ---------- 데이터 ---------- */
 let cancel = () => {}, confirmApp = () => {};
 if (demo) {
@@ -999,7 +1242,7 @@ async function start() {
     let first = true;
     stop.push(F.onSnapshot(q, snap => {
       ROWS = snap.docs.map(d => { const x = d.data(); return { id: d.id, seq: x.seq, no: fmtNo(x.seq), at: x.createdAt ? fmtAt(x.createdAt.toMillis()) : '', ms: x.createdAt ? x.createdAt.toMillis() : 0, ok: x.confirmed === true, okAt: x.confirmed === true && x.confirmedAt ? fmtAt(x.confirmedAt.toMillis()) : '', name: x.name || '', phone: x.phone || '', birth: Number(x.birth) || 0, classId: x.classId, cls: x.className || '', level: x.level || '', note: x.note || '' }; });
-      if (first) { first = false; show(true); sync().catch(() => {}); setTimeout(fresh, 0); }   // 목록이 뜨자마자 새 버전이 있는지 확인
+      if (first) { first = false; show(true); sync().catch(() => {}); setTimeout(fresh, 0); try { localStorage.setItem('mb-admin', '1'); } catch (e) {} }   // mb-admin: 이 기기(운영자)는 신청 페이지 접속 통계에서 뺀다   // 목록이 뜨자마자 새 버전이 있는지 확인
       render(); purge(); syncTickets();
     }, e => {
       off();
@@ -1011,6 +1254,7 @@ async function start() {
     stop.push(F.onSnapshot(smpRef, s => { canSave = true; setSaved(s.exists() ? s.data().list : null); }, () => { canSave = false; if (VIEW === 'sms') paintSms(); }));   // 저장해 둔 문자 샘플
   };
   saveConfig = data => F.setDoc(cfgRef, data);
+  loadStats = async () => { const out = {}; (await F.getDocs(F.collection(db, 'stats'))).forEach(d => { out[d.id] = d.data(); }); return out; };
   saveSamples = list => F.setDoc(smpRef, { list: list });
   A.onAuthStateChanged(auth, onUser);
   if (entering) A.signInWithCredential(auth, A.GoogleAuthProvider.credential(came.idToken)).then(() => { entering = false; onUser(auth.currentUser); }, e => {
