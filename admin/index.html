@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261210230912">
+<meta name="build" content="20261210233741">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -307,6 +307,10 @@ body.wide .msg .mcol+.mcol .fig:first-child{margin-top:58px}
 .tip b{display:block;font-size:15px;font-weight:700;line-height:1.3}
 .tip span{display:block;white-space:nowrap}
 #stat{position:relative}
+.sfoot{margin-top:44px;text-align:right}
+body.wide .msg .sfoot{grid-column:1/-1}
+.sfoot button{border:0;background:none;padding:12px 0 12px 16px;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sfoot button:disabled{text-decoration:none;cursor:default}
 </style>
 </head>
 <body class="gate">
@@ -431,10 +435,12 @@ body.wide .msg .mcol+.mcol .fig:first-child{margin-top:58px}
         <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th scope="col">시간대</th><th scope="col">조회수</th></tr></thead><tbody id="t-hour-rows"></tbody></table></details></section>
       <section class="fig"><h2>신청 단계</h2><p class="cap">방문자 가운데 각 화면까지 간 사람 수</p><ol class="hbars" id="t-funnel"></ol><p class="fnote" id="t-funnel-note" hidden></p></section>
       <section class="fig"><h2>들어온 경로</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-ref"></ol></section>
+      <section class="fig"><h2>지역</h2><p class="cap">IP 주소로 추정 · LTE·5G는 다를 수 있어요</p><ol class="hbars" id="t-geo"></ol></section>
       <section class="fig"><h2>기기</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-dev"></ol></section>
       <section class="fig"><h2>운영체제</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-os"></ol></section>
       <section class="fig"><h2>브라우저</h2><p class="cap">방문자 기준</p><ol class="hbars" id="t-brow"></ol></section>
     </div>
+    <p class="sfoot"><button type="button" id="t-reset" hidden>통계 초기화</button></p>
   </section>
   <div class="tip" id="tip" role="tooltip" hidden></div>
 </main>
@@ -1007,9 +1013,10 @@ function fromGoogle() {                                        // 구글에서 �
 
 /* ---------- 접속 통계 ----------
    신청 페이지가 날짜별로 더해 둔 숫자(Firestore의 stats/한국 시간 날짜)를 읽어 보여 준다. 여는 곳: 신청 현황 오른쪽 위 'Admin' 글자를 두 번 연속 누르기(따로 버튼은 없다).
-   문서 한 장의 모양: pv 조회수 · uv 방문자 · nv 처음 온 방문자 · dur/durN 머문 시간 합(초)/횟수 · h 시간대(h00~h23) · r 들어온 경로 · d 기기 · o 운영체제 · b 브라우저 · f 신청 단계 */
-let STATS = null, sRange = 7, sBusy = false, sErr = '', sAt = 0;
+   문서 한 장의 모양: pv 조회수 · uv 방문자 · nv 처음 온 방문자 · dur/durN 머문 시간 합(초)/횟수 · h 시간대(h00~h23) · r 들어온 경로 · g 지역 · d 기기 · o 운영체제 · b 브라우저 · f 신청 단계 */
+let STATS = null, sRange = 7, sBusy = false, sErr = '', sAt = 0, sWipe = false;
 let loadStats = async () => demoStats();                        // 불러오기(로그인하면 실제 읽기로 바뀜)
+let wipeStats = async () => { loadStats = async () => ({}); };  // 전부 지우기(예시 화면에서는 예시 숫자만 비운다. 로그인하면 실제 지우기로 바뀜)
 const num = v => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0);       // 숫자가 아닌 값이 들어 있어도 0으로 본다
 const sDay = back => new Date(Date.now() + 9 * 3600e3 - back * 864e5).toISOString().slice(0, 10);   // 한국 시간 날짜(back일 전)
 const fmtN = n => Math.round(n).toLocaleString('en-US');
@@ -1020,6 +1027,8 @@ const dayFull = d => dayShort(d) + ' (' + WEEK[new Date(d + 'T00:00:00Z').getUTC
 const RANGES = [[1, '오늘'], [7, '7일'], [30, '30일'], [0, '전체']];
 const SRC = { insta: '인스타그램', kakao: '카카오톡', naver: '네이버', google: '구글', fb: '페이스북', direct: '직접 열기', etc: '그 밖의 사이트' };
 const SRCSUB = { direct: '문자·QR·주소 입력' };
+const GEO = { seoul: '서울', busan: '부산', daegu: '대구', incheon: '인천', gwangju: '광주', daejeon: '대전', ulsan: '울산', sejong: '세종', gyeonggi: '경기', gangwon: '강원', chungbuk: '충북', chungnam: '충남',
+  jeonbuk: '전북', jeonnam: '전남', gyeongbuk: '경북', gyeongnam: '경남', jeju: '제주', abroad: '해외', etc: '국내 기타' };
 const DEV = { mobile: '휴대폰', tablet: '태블릿', desktop: 'PC' };
 const OSN = { ios: 'iPhone·iPad', android: 'Android', win: 'Windows', mac: 'Mac', etc: '기타' };
 const BRW = { insta: '인스타그램 앱', kakao: '카카오톡 앱', naver: '네이버 앱', fb: '페이스북 앱', samsung: '삼성 인터넷', whale: '웨일', edge: 'Edge', chrome: 'Chrome', safari: 'Safari', etc: '기타' };
@@ -1030,12 +1039,12 @@ function sDays() {                                              // 고른 기간
   return out;                                                   // '전체'는 길어도 최근 120일
 }
 function sSum(days) {
-  const T = { pv: 0, uv: 0, nv: 0, dur: 0, durN: 0, h: Array(24).fill(0), r: {}, d: {}, o: {}, b: {}, f: {} };
+  const T = { pv: 0, uv: 0, nv: 0, dur: 0, durN: 0, h: Array(24).fill(0), r: {}, g: {}, d: {}, o: {}, b: {}, f: {} };
   days.forEach(day => {
     const x = (STATS || {})[day]; if (!x) return;
     ['pv', 'uv', 'nv', 'dur', 'durN'].forEach(k => { T[k] += num(x[k]); });
     for (let i = 0; i < 24; i++) T.h[i] += num((x.h || {})['h' + String(i).padStart(2, '0')]);
-    ['r', 'd', 'o', 'b', 'f'].forEach(m => { const g = x[m]; if (g && typeof g === 'object') Object.keys(g).forEach(k => { T[m][k] = (T[m][k] || 0) + num(g[k]); }); });
+    ['r', 'g', 'd', 'o', 'b', 'f'].forEach(m => { const g = x[m]; if (g && typeof g === 'object') Object.keys(g).forEach(k => { T[m][k] = (T[m][k] || 0) + num(g[k]); }); });
   });
   return T;
 }
@@ -1071,15 +1080,16 @@ function hbars(list, rows, base) {
   });
 }
 const share = (v, all) => (all ? Math.round(v / all * 100) + '%' : '');
-function shareRows(group, names, all, subs) {                   // 많은 순서로, 0인 것은 뺀다
+function shareRows(group, names, all, subs, of) {               // 많은 순서로, 0인 것은 뺀다
   return Object.keys(group).filter(k => group[k] > 0).sort((a, b) => group[b] - group[a])
-    .map(k => ({ label: names[k] || '기타', sub: subs && subs[k] || '', v: group[k], tip: { v: fmtN(group[k]) + '명', lines: [(names[k] || '기타') + ' · 방문자의 ' + share(group[k], all)] } }));
+    .map(k => ({ label: names[k] || '기타', sub: subs && subs[k] || '', v: group[k], tip: { v: fmtN(group[k]) + '명', lines: [(names[k] || '기타') + ' · ' + (of || '방문자') + '의 ' + share(group[k], all)] } }));
 }
 function paintStats() {
   const box = $('#t-range'); box.textContent = '';
   RANGES.forEach(r => { const b = mk('button', 'tab', r[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(sRange === r[0])); b.addEventListener('click', () => { sRange = r[0]; tipHide(); paintStats(); }); box.append(b); });
   $('#t-when').textContent = sBusy ? '불러오는 중…' : sErr ? '' : sAt ? fmtAt(sAt).slice(6) + ' 기준' : '';
-  $('#t-reload').disabled = sBusy;
+  $('#t-reload').disabled = sBusy || sWipe;
+  { const b = $('#t-reset'); b.hidden = !STATS || !Object.keys(STATS).length; b.disabled = sBusy || sWipe; b.textContent = sWipe ? '지우는 중…' : '통계 초기화'; }
   const days = sDays(), T = sSum(days), any = STATS && Object.keys(STATS).some(d => num(STATS[d].pv) > 0), empty = $('#t-empty');
   empty.hidden = !(sErr || (STATS && !any));
   empty.textContent = sErr || '아직 기록이 없어요. 신청 페이지가 열리면 여기에 쌓이기 시작해요.';
@@ -1115,8 +1125,9 @@ function paintStats() {
   if (FN.find) notes.push('예약 조회를 연 방문자 ' + fmtN(FN.find) + '명');
   if (lost) notes.push('신청 완료하기를 눌렀지만 완료되지 않은 방문자 ' + fmtN(lost) + '명');
   $('#t-funnel-note').hidden = !notes.length; $('#t-funnel-note').textContent = notes.join(' · ');
-  /* 들어온 경로 · 기기 · 브라우저 */
+  /* 들어온 경로 · 지역 · 기기 · 브라우저 (지역은 위치가 확인된 방문자만 쌓이므로 그 합을 기준으로 비율을 낸다) */
   hbars($('#t-ref'), shareRows(T.r, SRC, T.uv, SRCSUB), Math.max(1, ...Object.values(T.r)));
+  hbars($('#t-geo'), shareRows(T.g, GEO, Object.values(T.g).reduce((a, b) => a + b, 0), null, '지역이 확인된 방문자'), Math.max(1, ...Object.values(T.g)));
   hbars($('#t-dev'), shareRows(T.d, DEV, T.uv), Math.max(1, ...Object.values(T.d)));
   hbars($('#t-os'), shareRows(T.o, OSN, T.uv), Math.max(1, ...Object.values(T.o)));
   hbars($('#t-brow'), shareRows(T.b, BRW, T.uv), Math.max(1, ...Object.values(T.b)));
@@ -1150,6 +1161,15 @@ function tipShow(t) {
 { let last = 0; $('#stat-open').addEventListener('click', () => { const now = Date.now(); if (now - last < 600) { last = 0; view('stat'); } else last = now; }); }   // 0.6초 안에 두 번 연속 눌러야 열린다(한 번은 아무 일도 없다)
 $('#t-back').addEventListener('click', () => { tipHide(); view('app'); });
 $('#t-reload').addEventListener('click', openStats);
+$('#t-reset').addEventListener('click', () => {                 // 맨 아래 구석의 '통계 초기화': 한 번 더 묻고, 쌓인 날짜별 숫자를 전부 지운다
+  if (sBusy || sWipe) return;
+  ask('접속 통계를 모두 지울까요?', '지금까지 쌓인 숫자가 전부 사라져요. 지우면 되돌릴 수 없어요.', async () => {
+    sWipe = true; tipHide(); paintStats();
+    try { await wipeStats(); STATS = {}; sAt = Date.now(); sErr = ''; sWipe = false; if (VIEW === 'stat') paintStats(); }
+    catch (e) { sWipe = false; alert('통계를 지우지 못했어요. 잠시 후 다시 눌러 주세요.'); openStats(); }
+  }, '지우기', '아니오');
+  $('#ask-no').focus();                                         // 지우는 일이라 엔터를 잘못 눌러도 '아니오'가 되게
+});
 function demoStats() {                                          // 미리보기용 예시 숫자(최근 30일)
   const out = {}; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const split = (n, parts) => { const o = {}; let left = n; parts.forEach((p, i) => { const v = i === parts.length - 1 ? left : Math.min(left, Math.round(n * p[1])); if (v > 0) o[p[0]] = v; left -= v; }); return o; };
@@ -1159,7 +1179,8 @@ function demoStats() {                                          // 미리보기�
     HOUR.forEach((w, k) => { const v = k === 23 ? left : Math.min(left, Math.round(pv * w / 109 * (.6 + rnd() * .8))); if (v > 0) h['h' + String(k).padStart(2, '0')] = v; left -= v; });
     const start = Math.round(uv * .36), s2 = Math.round(start * .8), s3 = Math.round(s2 * .78), done = Math.round(s3 * .6);
     out[sDay(i)] = { pv: pv, uv: uv, nv: Math.round(uv * .8), dur: uv * (40 + Math.round(rnd() * 50)), durN: uv, h: h,
-      r: split(uv, [['insta', .56], ['kakao', .22], ['direct', .12], ['naver', .05], ['etc', 0]]), d: split(uv, [['mobile', .86], ['desktop', .1], ['tablet', 0]]),
+      r: split(uv, [['insta', .56], ['kakao', .22], ['direct', .12], ['naver', .05], ['etc', 0]]),
+      g: split(Math.round(uv * .9), [['seoul', .55], ['gyeonggi', .26], ['incheon', .08], ['busan', .04], ['abroad', .02], ['etc', 0]]), d: split(uv, [['mobile', .86], ['desktop', .1], ['tablet', 0]]),
       o: split(uv, [['ios', .58], ['android', .3], ['win', .07], ['mac', 0]]), b: split(uv, [['insta', .5], ['kakao', .2], ['safari', .14], ['chrome', .1], ['samsung', 0]]),
       f: { start: start, s2: s2, s3: s3, send: done + (i % 7 === 0 ? 1 : 0), done: done, find: Math.round(uv * .04) } };
   }
@@ -1255,6 +1276,10 @@ async function start() {
   };
   saveConfig = data => F.setDoc(cfgRef, data);
   loadStats = async () => { const out = {}; (await F.getDocs(F.collection(db, 'stats'))).forEach(d => { out[d.id] = d.data(); }); return out; };
+  wipeStats = async () => {                                     // stats의 날짜 문서를 전부 지운다(신청 정보 등 다른 칸은 건드리지 않는다)
+    const docs = (await F.getDocs(F.collection(db, 'stats'))).docs;
+    for (let i = 0; i < docs.length; i += 400) { const b = F.writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+  };
   saveSamples = list => F.setDoc(smpRef, { list: list });
   A.onAuthStateChanged(auth, onUser);
   if (entering) A.signInWithCredential(auth, A.GoogleAuthProvider.credential(came.idToken)).then(() => { entering = false; onUser(auth.currentUser); }, e => {
