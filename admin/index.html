@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261210233741">
+<meta name="build" content="20261210235841">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -1278,7 +1278,11 @@ async function start() {
   loadStats = async () => { const out = {}; (await F.getDocs(F.collection(db, 'stats'))).forEach(d => { out[d.id] = d.data(); }); return out; };
   wipeStats = async () => {                                     // stats의 날짜 문서를 전부 지운다(신청 정보 등 다른 칸은 건드리지 않는다)
     const docs = (await F.getDocs(F.collection(db, 'stats'))).docs;
-    for (let i = 0; i < docs.length; i += 400) { const b = F.writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+    for (let i = 0; i < docs.length || i === 0; i += 400) {
+      const b = F.writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+      if (i + 400 >= docs.length) b.set(F.doc(db, 'public', 'stat'), { reset: Date.now() });   // 마지막 묶음에 초기화 시각을 같이 적는다 → 신청 페이지가 이걸 보고, 오늘 이미 왔던 브라우저도 처음부터 다시 센다
+      await b.commit();
+    }
   };
   saveSamples = list => F.setDoc(smpRef, { list: list });
   A.onAuthStateChanged(auth, onUser);
