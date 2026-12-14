@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211070244">
+<meta name="build" content="20261214214458">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1838D8">
 <meta name="apple-mobile-web-app-title" content="BARRE 관리">
@@ -150,6 +150,19 @@ body.wide .mfoot .mnote{background:var(--bone)}
 .deny .go:disabled{opacity:.6;cursor:default}
 .deny .who{margin-top:14px;color:var(--soft);text-transform:none;letter-spacing:.04em;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .deny .err{margin-top:14px;padding:10px 14px;border:1px solid var(--line);font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6}
+/* 수업 변경: 다른 시간대로 옮기기 */
+.mv{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
+.mv>span{color:var(--soft)}
+.mv button{flex:none;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.mv button:disabled{opacity:.5;cursor:default}
+.mv.ask{flex-direction:column;align-items:stretch;gap:8px}
+.mv .opt{height:auto;min-height:52px;padding:9px 16px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;white-space:normal}
+.mv .opt span{display:grid;gap:1px;min-width:0}
+.mv .opt b{font-size:14px;font-weight:700}
+.mv .opt small{font-size:12px;color:var(--soft)}
+.mv .opt i{flex:none;font-style:normal;font-family:'DM Mono',ui-monospace,monospace;font-size:12px;white-space:nowrap}
+.mv .opt i.kr{font-family:'Noto Sans KR',sans-serif}
+.mv .keep{align-self:flex-end}
 /* 신청 취소 · 인원 수 맞추기 */
 .cut{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5}
 .cut button{flex:none;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
@@ -497,7 +510,7 @@ function fit() {                                              // 화면 크기�
 }
 fit(); addEventListener('resize', fit);
 
-let ROWS = null, COUNTS = null, CFG = null, FILTER = 'all', openId = null, askId = null, busyId = null, fixT = 0, VIEW = 'app';
+let ROWS = null, COUNTS = null, CFG = null, FILTER = 'all', openId = null, askId = null, moveId = null, busyId = null, fixT = 0, VIEW = 'app';
 
 /* ---------- 화면 ---------- */
 function show(app) { ['app', 'sms', 'set', 'stat'].forEach(v => { $('#' + v).hidden = !app || VIEW !== v; }); $('#gate').hidden = app; document.body.classList.toggle('gate', !app); document.body.classList.toggle('sms', app && VIEW !== 'app'); }
@@ -587,7 +600,7 @@ function render() {
   const tabs = $('#tabs'); tabs.textContent = ''; tabs.hidden = classes.length < 2;
   const tab = (id, label, n, shut) => {
     const b = el('button', 'tab' + (shut ? ' shut' : ''), label); b.type = 'button'; b.setAttribute('aria-pressed', String(FILTER === id)); b.append(el('b', null, String(n)));
-    b.addEventListener('click', () => { FILTER = id; openId = askId = null; render(); }); tabs.append(b);
+    b.addEventListener('click', () => { FILTER = id; openId = askId = moveId = null; render(); }); tabs.append(b);
   };
   if (classes.length > 1) { tab('all', '전체', ROWS.length); classes.forEach(k => tab(k.id, brief(k, classes) + (k.open ? '' : ' · 닫힘'), (by[k.id] || 0) + '/' + k.capacity, !k.open || k.begun)); }
   // 신청 폼이 보는 인원 수(public/status)와 실제 목록이 다르면 맞출 수 있게
@@ -618,7 +631,7 @@ function paint() {
     const state = el('span', 'state' + (r.ok ? ' ok' : '')); state.innerHTML = r.ok ? DONE : TODO; state.append(r.ok ? '확정' : '확정 대기');
     const side = el('span', 'side'); side.append(state); side.insertAdjacentHTML('beforeend', CHEV);
     btn.append(nm, side, meta);
-    btn.addEventListener('click', () => { openId = openId === r.id ? null : r.id; askId = null; paint(); });
+    btn.addEventListener('click', () => { openId = openId === r.id ? null : r.id; askId = moveId = null; paint(); });
     li.append(btn);
     if (openId === r.id) {
       const more = el('div', 'more'), dl = el('dl');
@@ -636,6 +649,24 @@ function paint() {
       const okrow = el('div', 'okrow'), ob = el('button', r.ok ? 'undo' : null, busyId === r.id ? '바꾸는 중…' : r.ok ? '확정 취소' : '확정하기'); ob.type = 'button'; ob.disabled = busyId === r.id;
       ob.addEventListener('click', async () => { const to = !r.ok; if ((await confirmApp(r, to)) && to) askConfirmSms(r); });   // 확정으로 바꾼 뒤: 알림 문자를 보낼지 묻는다
       okrow.append(el('span', null, r.ok ? '확정된 신청이에요.' : '아직 확정 전이에요.'), ob);
+      // 수업 변경: 끝나지 않은 다른 수업으로 옮긴다 (정원이 찬 수업으로는 못 옮긴다). 옮길 수업이 없으면 이 줄은 없다
+      const others = classes.filter(x => x.id !== r.classId && !x.past), mv = others.length ? el('div', 'mv' + (moveId === r.id ? ' ask' : '')) : null;
+      if (mv && moveId === r.id) {
+        const by = {}; ROWS.forEach(x => { by[x.classId] = (by[x.classId] || 0) + 1; });
+        mv.append(el('span', null, busyId === r.id ? '옮기는 중…' : '옮길 수업을 골라 주세요.'));
+        others.forEach(x => {
+          const n = by[x.id] || 0, full = n >= x.capacity, o = el('button', 'opt'), t = el('span'); o.type = 'button'; o.disabled = full || busyId === r.id;
+          t.append(el('b', null, x.name), el('small', null, [x.when || [x.day, x.time].filter(Boolean).join(' '), x.open ? '' : '신청 닫힘'].filter(Boolean).join(' · ')));
+          o.append(t, el('i', full ? 'kr' : null, full ? '정원 마감' : n + '/' + x.capacity));
+          o.addEventListener('click', () => moveApp(r, x)); mv.append(o);
+        });
+        const keep = el('button', 'keep', '그대로 두기'); keep.type = 'button'; keep.disabled = busyId === r.id;
+        keep.addEventListener('click', () => { moveId = null; paint(); }); mv.append(keep);
+      } else if (mv) {
+        const b = el('button', null, '수업 변경'); b.type = 'button';
+        b.addEventListener('click', () => { moveId = r.id; askId = null; paint(); });
+        mv.append(el('span', null, '다른 시간대 수업으로 옮길 수 있어요.'), b);
+      }
       // 신청 취소: 한 번 더 물어본 뒤 지워요 (자리도 하나 다시 열려요)
       const cut = el('div', 'cut' + (askId === r.id ? ' ask' : ''));
       if (askId === r.id) {
@@ -647,11 +678,11 @@ function paint() {
         cut.append(el('span', null, '지우면 되돌릴 수 없어요.'), box);
       } else {
         const b = el('button', null, '신청 취소'); b.type = 'button';
-        b.addEventListener('click', () => { askId = r.id; paint(); });
+        b.addEventListener('click', () => { askId = r.id; moveId = null; paint(); });
         cut.append(el('span', null, '신청을 취소하면 자리가 다시 열려요.'), b);
       }
       if (moreFor === r.id) more.style.animation = 'none';       // 펼친 채로 다시 그릴 때는 가만히
-      more.append(dl, links, okrow, cut); li.append(more);
+      more.append(dl, links, okrow); if (mv) more.append(mv); more.append(cut); li.append(more);
     }
     list.append(li);
   });
@@ -1188,7 +1219,7 @@ function demoStats() {                                          // 미리보기�
 }
 
 /* ---------- 데이터 ---------- */
-let cancel = () => {}, confirmApp = () => {};
+let cancel = () => {}, confirmApp = () => {}, moveApp = () => {};
 if (demo) {
   const PEOPLE = [['김민준', '010-1234-5678', '', '처음이에요', ''], ['이서준', '010-2345-6789', '', '조금 해봤어요', '허리 통증이 있어 숙이는 동작은 천천히 하고 싶어요.'],
     ['박도윤', '010-3456-7890', '', '처음이에요', ''], ['최지호', '010-4567-8901', '', '꾸준히 해요', ''], ['정우진', '010-5678-9012', '', '처음이에요', '무릎 수술 이력'],
@@ -1200,6 +1231,7 @@ if (demo) {
   COUNTS = { [c0.id]: ROWS.length };
   cancel = r => { ROWS = ROWS.filter(x => x.id !== r.id); COUNTS[r.classId]--; askId = openId = null; render(); };
   confirmApp = (r, ok) => { r.ok = ok; r.okAt = ok ? fmtAt(Date.now()) : ''; render(); return true; };
+  moveApp = (r, k) => { COUNTS[r.classId]--; COUNTS[k.id] = (COUNTS[k.id] || 0) + 1; r.classId = k.id; r.cls = k.name; moveId = null; render(); };
   $('#demo').hidden = false; $('#out').hidden = true;
   show(true); render();
 } else start();
@@ -1338,6 +1370,21 @@ async function start() {
     catch (e) { done = false; alert('바꾸지 못했어요. 잠시 후 다시 눌러 주세요.'); }
     busyId = null; render();
     return done;                                                // 바뀌었는지 (확정 알림 문자를 물을지 정하는 데 쓴다)
+  };
+  moveApp = async (r, k) => {                                   // 수업 변경: 신청의 수업 · 두 수업의 인원 수 · 예약 조회용 문서를 한 묶음으로 바꾼다
+    if (busyId || k.id === r.classId) return;
+    busyId = r.id; paint();
+    try {
+      const b = F.writeBatch(db), n = { ['counts.' + k.id]: F.increment(1) };
+      if (COUNTS && (COUNTS[r.classId] || 0) > 0) n['counts.' + r.classId] = F.increment(-1);
+      b.update(F.doc(db, 'applications', r.id), { classId: k.id, className: k.name });
+      b.update(stRef, n);
+      if (r.phone && r.name && !r.name.includes('/'))             // 예약 조회에 나오는 수업도 같이 바꾼다
+        b.set(F.doc(db, 'tickets', r.phone + '_' + r.name + (r.birth ? '_' + r.birth : '')), Object.assign({ phone: r.phone, name: r.name, seq: r.seq, classId: k.id, className: k.name, confirmed: r.ok }, r.birth ? { birth: r.birth } : {}));
+      await b.commit();
+      moveId = null;
+    } catch (e) { alert('옮기지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+    busyId = null; render();
   };
   cancel = async r => {
     if (busyId) return;
