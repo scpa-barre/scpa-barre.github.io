@@ -92,11 +92,8 @@ window.MB = {
   firebase: { apiKey: 'AIzaSyA1TR9u4ALDuk564qipnwYQ0JRYDA5xjzA', authDomain: 'scpa-barre.firebaseapp.com', projectId: 'scpa-barre', appId: '1:803556046040:web:f8a24679cf8a33e065d3ad' },
   // 관리자 페이지 구글 로그인에 쓰는 웹 클라이언트 ID (공개돼도 되는 값)
   googleClientId: '803556046040-c51d1ho8rqp6laqvft66k0kmhon8f408.apps.googleusercontent.com',
-  // 새 신청 알림(ntfy 앱): 신청이 저장되면 이 '주제'로 "홍길동 님이 ○○을 신청하셨습니다." 알림을 보내요. 비우면('') 안 보내요.
-  // 이 주제는 ntfy 유료 계정에서 '예약'해 둬서 계정 주인만 읽을 수 있어요(다른 사람은 보내기만 가능). 폰의 ntfy 앱에 그 계정으로 로그인해서 구독해요.
-  // 예약을 풀거나 유료 결제를 끊으면 주제 이름(이 파일에 공개돼 있음)을 아는 누구나 알림을 읽을 수 있게 돼요 → 그때는 아래 ntfyMask를 true로 바꿔 이름을 가려요(홍*동)
-  ntfy: 'mensbarre-fmzi1l0opoufz4x5m6kn',
-  ntfyMask: false,
+  // 이 시각 이후의 신청만 별도 발송 작업이 처리해요. 주제와 인증 정보는 브라우저에 두지 않습니다.
+  notifyFrom: 1797847133144,
   // 신청이 저장된 뒤 뒤에서 한 번 더 보내는 곳(구글 시트 사본 + 신청 알림 메일). 지금은 쓰지 않아요.
   // 다시 쓰려면 Apps Script 웹 앱 주소를 넣는데, 이 파일은 누구나 볼 수 있으니 주소를 주석으로 남겨 두지 마세요
   mirror: '',
