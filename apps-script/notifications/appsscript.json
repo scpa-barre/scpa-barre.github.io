@@ -6,5 +6,9 @@
     "https://www.googleapis.com/auth/datastore",
     "https://www.googleapis.com/auth/script.external_request",
     "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "urlFetchWhitelist": [
+    "https://firestore.googleapis.com/v1/projects/scpa-barre/databases/",
+    "https://ntfy.sh/"
   ]
 }
